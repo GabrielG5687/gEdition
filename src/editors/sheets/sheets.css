@@ -1,0 +1,99 @@
+/* gEdition Sheets — mesma casca do Docs/Slides (cabeçalho, menus, barra arredondada) com
+   barra de fórmulas, grade e abas de páginas no rodapé. */
+.gsheets { --gsh-sel: #1a73e8; --gsh-grid: #e1e1e1; --gsh-hdr: #f8f9fa; }
+.gsh-doc-icon { color: #188038; }
+.gsh-txt-btn { width: auto !important; min-width: 28px; padding: 0 5px !important; font-size: 13px; font-weight: 500; font-family: inherit; color: var(--gd-text); }
+.gsh-arrow { font-size: 10px; margin-left: 1px; }
+.gsh-drop { width: auto !important; padding: 0 3px !important; gap: 1px; display: inline-flex; align-items: center; }
+.gsh-drop-label { font-size: 13px; font-weight: 500; }
+.gsh-pop-menu { min-width: 200px; }
+.gsh-size-btn { width: 34px; height: 26px; border: 1px solid #747775; border-radius: 4px; background: #fff; font-size: 13px; cursor: pointer; font-family: inherit; }
+
+/* Barra de fórmulas */
+.gsh-fbar { display: flex; align-items: center; gap: 0; margin: 6px 12px 0; border: 1px solid #e3e3e3; border-bottom: none; background: #fff; min-height: 28px; }
+.gsh-namebox { width: 90px; border: none; border-right: 1px solid #e3e3e3; padding: 4px 8px; font: 13px 'Segoe UI', Roboto, Arial, sans-serif; outline: none; background: transparent; }
+.gsh-namebox:focus { box-shadow: inset 0 0 0 2px var(--gsh-sel); }
+.gsh-fx { color: #80868b; font-style: italic; padding: 0 10px; border-right: 1px solid #e3e3e3; font-family: Georgia, serif; }
+.gsh-finput { flex: 1; border: none; resize: none; padding: 5px 8px; font: 13px/18px Arial, sans-serif; outline: none; height: 28px; overflow: hidden; white-space: pre; }
+.gsh-finput:focus { height: auto; min-height: 28px; max-height: 120px; overflow: auto; white-space: pre-wrap; }
+.gsh-link-chip { display: flex; align-items: center; gap: 4px; margin: 0 8px; font-size: 12px; color: #1a73e8; text-decoration: none; white-space: nowrap; }
+
+/* Grade */
+.gsh-body { flex: 1; min-height: 0; margin: 0 12px; border: 1px solid #e3e3e3; position: relative; background: #fff; }
+.gsh-body.painting .gsh-view { cursor: copy; }
+.gsh-view { position: absolute; inset: 0; overflow: auto; outline: none; }
+.gsh-spacer { position: relative; }
+.gsh-sticky { position: sticky; left: 0; top: 0; overflow: hidden; user-select: none; cursor: cell; }
+.gsh-pane { position: absolute; overflow: hidden; }
+.gsh-pane-inner { position: absolute; left: 0; top: 0; }
+.gsh-gl { position: absolute; background: var(--gsh-grid); pointer-events: none; }
+.gsh-gl.v { width: 1px; }
+.gsh-gl.h { height: 1px; }
+.gsh-bg, .gsh-bd { position: absolute; pointer-events: none; box-sizing: border-box; }
+.gsh-text { position: absolute; display: flex; overflow: hidden; white-space: pre; line-height: 1.25; box-sizing: border-box; pointer-events: none; color: #000; }
+.gsh-text.wrap { white-space: pre-wrap; word-break: break-word; }
+.gsh-text.ha-left { justify-content: flex-start; text-align: left; }
+.gsh-text.ha-center { justify-content: center; text-align: center; }
+.gsh-text.ha-right { justify-content: flex-end; text-align: right; }
+.gsh-text.va-top { align-items: flex-start; padding-top: 2px; }
+.gsh-text.va-middle { align-items: center; }
+.gsh-text.va-bottom { align-items: flex-end; padding-bottom: 2px; }
+.gsh-text.wrap > span { width: 100%; }
+.gsh-text.link { color: #1155cc; text-decoration: underline; }
+.gsh-range { position: absolute; background: rgba(26,115,232,.1); border: 1px solid var(--gsh-sel); pointer-events: none; box-sizing: border-box; }
+.gsh-active { position: absolute; border: 2px solid var(--gsh-sel); pointer-events: none; box-sizing: border-box; }
+.gsh-active.editing { border-width: 2px; }
+.gsh-fill-handle { position: absolute; width: 7px; height: 7px; background: var(--gsh-sel); border: 1px solid #fff; cursor: crosshair; z-index: 2; box-sizing: content-box; }
+.gsh-copy { position: absolute; border: 2px dashed var(--gsh-sel); pointer-events: none; box-sizing: border-box; animation: gsh-ants 1s linear infinite; }
+@keyframes gsh-ants { 50% { border-color: rgba(26,115,232,.4); } }
+.gsh-fill-preview { position: absolute; border: 1px dashed #5f6368; pointer-events: none; box-sizing: border-box; }
+.gsh-ref { position: absolute; border: 2px solid; pointer-events: none; box-sizing: border-box; }
+
+/* Cabeçalhos */
+.gsh-hdr { background: var(--gsh-hdr); z-index: 3; }
+.gsh-ch, .gsh-rh { position: absolute; display: flex; align-items: center; justify-content: center; font: 11px 'Segoe UI', Roboto, Arial, sans-serif; color: #444746; box-sizing: border-box; border-right: 1px solid #c4c7c5; border-bottom: 1px solid #c4c7c5; background: var(--gsh-hdr); }
+.gsh-ch { top: 0; }
+.gsh-rh { left: 0; }
+.gsh-ch.on, .gsh-rh.on { background: #d3e3fd; color: #0b57d0; font-weight: 600; }
+.gsh-ch.full, .gsh-rh.full { background: #0b57d0; color: #fff; }
+.gsh-corner { position: absolute; left: 0; top: 0; background: var(--gsh-hdr); border-right: 4px solid #c4c7c5; border-bottom: 4px solid #c4c7c5; box-sizing: border-box; z-index: 4; cursor: pointer; }
+.gsh-freeze { position: absolute; background: #c4c7c5; z-index: 3; pointer-events: none; }
+.gsh-freeze.h { left: 0; height: 4px; }
+.gsh-freeze.v { top: 0; width: 4px; }
+.gsh-resize-guide { position: absolute; z-index: 6; pointer-events: none; background: var(--gsh-sel); }
+.gsh-resize-guide.v { top: 0; width: 2px; }
+.gsh-resize-guide.h { left: 0; height: 2px; }
+.gsh-resize-guide span { position: absolute; left: 6px; top: 4px; background: #202124; color: #fff; font: 11px 'Segoe UI', sans-serif; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+.gsh-resize-guide.h span { left: 50px; top: 4px; }
+
+/* Editor da célula */
+.gsh-editor { position: absolute; z-index: 5; border: 2px solid var(--gsh-sel); box-sizing: border-box; padding: 1px 3px; resize: none; outline: none; overflow: hidden; white-space: pre; line-height: 1.3; box-shadow: 0 2px 6px rgba(60,64,67,.3); cursor: text; }
+.gsh-editor.ha-right { text-align: right; }
+.gsh-editor.ha-center { text-align: center; }
+.gsh-edit-tag { position: absolute; z-index: 5; background: var(--gsh-sel); color: #fff; font: 11px 'Segoe UI', sans-serif; padding: 1px 6px; border-radius: 3px 3px 0 0; pointer-events: none; }
+.gsh-sink { position: fixed; left: -1000px; top: 0; width: 10px; height: 10px; opacity: 0; }
+
+/* Abas de páginas */
+.gsh-tabs { display: flex; align-items: center; gap: 4px; padding: 4px 12px; background: #f9fbfd; min-height: 40px; }
+.gsh-tab-list { display: flex; align-items: flex-end; gap: 2px; overflow-x: auto; flex: 1; min-width: 0; }
+.gsh-tab { position: relative; display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 14px; border-radius: 0 0 8px 8px; cursor: pointer; font-size: 13px; color: #444746; white-space: nowrap; user-select: none; }
+.gsh-tab:hover { background: #e9eef6; }
+.gsh-tab.active { background: #e1e9f7; color: #0b57d0; font-weight: 600; box-shadow: inset 0 3px 0 -1px #fff; }
+.gsh-tab-color { position: absolute; left: 6px; right: 6px; bottom: 0; height: 3px; border-radius: 2px; background: var(--tab); }
+.gsh-tab-more { border: none; background: transparent; color: inherit; padding: 2px; border-radius: 4px; cursor: pointer; display: grid; place-items: center; }
+.gsh-tab-more:hover { background: rgba(0,0,0,.08); }
+.gsh-tab-input { font: inherit; width: 120px; border: 1px solid var(--gsh-sel); border-radius: 3px; padding: 1px 4px; }
+.gsh-summary { font-size: 12px; color: #444746; background: #fff; border: 1px solid #e3e3e3; border-radius: 6px; padding: 4px 10px; white-space: nowrap; }
+.gsh-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 8px; vertical-align: middle; border: 1px solid rgba(0,0,0,.15); }
+.gsh-check { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 6px 0; cursor: pointer; }
+.gsh-note { color: var(--gd-muted); font-size: 12px; }
+
+/* Impressão */
+.gsh-print { display: none; }
+@media print {
+  body > *:not(.gsh-print) { display: none !important; }
+  .gsh-print { display: block !important; visibility: visible !important; position: absolute; left: 0; top: 0; }
+  .gsh-print * { visibility: visible !important; }
+  .gsh-print table { border-collapse: collapse; table-layout: fixed; font: 10pt Arial, sans-serif; }
+  .gsh-print td { border: 1px solid #ddd; padding: 2px 4px; overflow: hidden; }
+}
