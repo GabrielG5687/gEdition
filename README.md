@@ -59,7 +59,7 @@ Protótipo de editor semelhante ao Office, seguindo o planejamento em
 
 Formatos binários antigos `.doc` e `.ppt` não são suportados no navegador; exigiriam um
 backend de conversão (ex.: LibreOffice headless).
-- **gEdition Draw** — Excalidraw 0.18.1.
+- **gEdition Draw** — em desenvolvimento.
 
 ## Como rodar
 
@@ -74,6 +74,20 @@ Abre em http://localhost:5173.
 
 ```bash
 npm run build
+```
+
+## App desktop (Windows)
+
+Gera um instalador `.exe` (NSIS) em `release/`:
+
+```bash
+npm run dist
+```
+
+Para desenvolver com hot reload dentro do Electron:
+
+```bash
+npm run electron:dev
 ```
 
 ## Observação

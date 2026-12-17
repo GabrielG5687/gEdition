@@ -7,3 +7,6 @@ dist/
 !.env.example
 .vite/
 coverage/
+
+# Electron build output
+release/

@@ -345,9 +345,10 @@ function Outline({ editor, onClose }) {
   );
 }
 
-export default function DocsEditor({ onStatus, registerDownload }) {
+export default function DocsEditor({ onStatus, registerDownload, registerSave, initialFile }) {
   const saved = useRef(loadSaved()).current;
   const [title, setTitle] = useState(saved?.title || 'Documento sem título');
+  const [filePath, setFilePath] = useState(initialFile || null);
   const [starred, setStarred] = useState(!!saved?.starred);
   const [page, setPageRaw] = useState(normPage(saved?.page));
   const setPage = (p) => setPageRaw(normPage(p));
@@ -575,6 +576,7 @@ export default function DocsEditor({ onStatus, registerDownload }) {
 
   const openFile = async (file) => {
     if (!file || !editor) return;
+    setFilePath(null);
     const ext = file.name.split('.').pop().toLowerCase();
     try {
       setComments([]);
@@ -615,6 +617,70 @@ export default function DocsEditor({ onStatus, registerDownload }) {
       if (openRef.current) openRef.current.value = '';
     }
   };
+
+  const openedInitialRef = useRef(false);
+  useEffect(() => {
+    if (!editor || !initialFile || openedInitialRef.current) return;
+    openedInitialRef.current = true;
+    (async () => {
+      try {
+        const buf = await window.gedition.readFile(initialFile);
+        const name = String(initialFile).split(/[\\\\/]/).pop() || 'documento';
+        const file = new File([buf], name);
+        await openFile(file);
+        setFilePath(initialFile);
+      } catch (e) {
+        console.error(e);
+        onStatus && onStatus(`Erro ao abrir ${initialFile}`);
+      }
+    })();
+  }, [editor, initialFile]);
+
+  const saveToDisk = async () => {
+    if (!editor) return;
+    if (!window.gedition || !window.gedition.writeFile) {
+      persist();
+      await download('docx');
+      return;
+    }
+    const name = safeName(title);
+    let target = filePath;
+    if (!target) {
+      target = await window.gedition.showSaveDialog({
+        defaultPath: `${name}.docx`,
+        filters: [
+          { name: 'Word', extensions: ['docx'] },
+          { name: 'gEdition Docs', extensions: ['mdoc'] },
+          { name: 'HTML', extensions: ['html'] },
+          { name: 'Texto', extensions: ['txt'] },
+        ],
+      });
+      if (!target) return;
+    }
+    const ext = String(target).split('.').pop().toLowerCase();
+    try {
+      if (ext === 'docx') {
+        const blob = await tiptapToDocx(editor.getJSON(), page, comments.filter((c) => !c.draft), { header, footer });
+        await window.gedition.writeFile(target, await blob.arrayBuffer());
+      } else if (ext === 'mdoc') {
+        const payload = { type: 'mdoc', schemaVersion: 4, title, page, header, footer, comments: comments.filter((c) => !c.draft), content: editor.getJSON() };
+        await window.gedition.writeFile(target, JSON.stringify(payload, null, 2));
+      } else if (ext === 'html' || ext === 'htm') {
+        const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${name}</title></head><body>${editor.getHTML()}</body></html>`;
+        await window.gedition.writeFile(target, html);
+      } else {
+        await window.gedition.writeFile(target, editor.getText({ blockSeparator: '\n\n' }));
+      }
+      setFilePath(target);
+      status('Salvo');
+      setSaveState('Salvo no arquivo');
+    } catch (e) {
+      console.error(e);
+      status('Erro ao salvar');
+    }
+  };
+
+  useEffect(() => { if (registerSave) registerSave(saveToDisk); });
 
   const newDoc = () => {
     if (!editor) return;

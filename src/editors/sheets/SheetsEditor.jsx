@@ -74,8 +74,9 @@ function LinkDialog({ initial, onClose, apply }) {
   );
 }
 
-export default function SheetsEditor({ onStatus, registerDownload }) {
+export default function SheetsEditor({ onStatus, registerDownload, registerSave, initialFile }) {
   const [book, setBook] = useState(() => loadSaved() || newWorkbook());
+  const [filePath, setFilePath] = useState(initialFile || null);
   const [si, setSi] = useState(0);
   const [sel, setSelRaw] = useState({ active: { r: 0, c: 0 }, range: cell1(0, 0) });
   const [editing, setEditing] = useState(null);
@@ -543,6 +544,7 @@ export default function SheetsEditor({ onStatus, registerDownload }) {
   useEffect(() => { registerDownload?.(() => download('xlsx')); });
   const openFile = async (file) => {
     if (!file) return;
+    setFilePath(null);
     try {
       status(`Abrindo ${file.name}…`);
       const buf = await file.arrayBuffer();
@@ -563,6 +565,76 @@ export default function SheetsEditor({ onStatus, registerDownload }) {
       window.alert(`Não foi possível abrir ${file.name}.\n${err.message}`);
     } finally { if (openRef.current) openRef.current.value = ''; }
   };
+  const openedInitialRef = useRef(false);
+  useEffect(() => {
+    if (!initialFile || openedInitialRef.current) return;
+    openedInitialRef.current = true;
+    (async () => {
+      try {
+        const buf = await window.gedition.readFile(initialFile);
+        const name = String(initialFile).split(/[\\\\/]/).pop() || 'planilha';
+        const file = new File([buf], name);
+        await openFile(file);
+        setFilePath(initialFile);
+      } catch (e) {
+        console.error(e);
+        onStatus && onStatus(`Erro ao abrir ${initialFile}`);
+      }
+    })();
+  }, [initialFile]);
+
+  const saveToDisk = async () => {
+    if (!window.gedition || !window.gedition.writeFile) {
+      // fallback web
+      try { localStorage.setItem(STORAGE_KEY, toJSON(book)); } catch {}
+      status('Salvo');
+      return;
+    }
+    const name = safeName(book.title);
+    let target = filePath;
+    if (!target) {
+      target = await window.gedition.showSaveDialog({
+        defaultPath: `${name}.xlsx`,
+        filters: [
+          { name: 'Excel', extensions: ['xlsx'] },
+          { name: 'gEdition Sheets', extensions: ['msheet'] },
+          { name: 'ODS', extensions: ['ods'] },
+          { name: 'CSV', extensions: ['csv'] },
+          { name: 'TSV', extensions: ['tsv'] },
+        ],
+      });
+      if (!target) return;
+    }
+    const ext = String(target).split('.').pop().toLowerCase();
+    try {
+      if (ext === 'xlsx' || ext === 'xlsm') {
+        const blob = await exportXlsx(book);
+        await window.gedition.writeFile(target, await blob.arrayBuffer());
+      } else if (ext === 'msheet') {
+        await window.gedition.writeFile(target, toJSON({ type: 'msheet', schemaVersion: 3, ...book }));
+      } else if (ext === 'ods') {
+        await window.gedition.writeFile(target, await (exportWithSheetJS(book, 'ods')).arrayBuffer());
+      } else if (ext === 'xls') {
+        await window.gedition.writeFile(target, await (exportWithSheetJS(book, 'biff8')).arrayBuffer());
+      } else if (ext === 'csv') {
+        await window.gedition.writeFile(target, exportDelimited(book, sheetIdx, ','));
+      } else if (ext === 'tsv') {
+        await window.gedition.writeFile(target, exportDelimited(book, sheetIdx, '\t'));
+      } else {
+        const blob = await exportXlsx(book);
+        await window.gedition.writeFile(target, await blob.arrayBuffer());
+      }
+      setFilePath(target);
+      status('Salvo');
+    } catch (e) {
+      console.error(e);
+      status('Erro ao salvar');
+      window.alert(`Não foi possível salvar.\n${e.message}`);
+    }
+  };
+
+  useEffect(() => { if (registerSave) registerSave(saveToDisk); });
+
   const newBook = () => {
     if (!window.confirm('Criar uma planilha em branco? A atual será substituída (baixe-a antes se quiser guardá-la).')) return;
     setEditing(null); commit(() => newWorkbook()); setSi(0); setSel({ active: { r: 0, c: 0 }, range: cell1(0, 0) });

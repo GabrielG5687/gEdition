@@ -147,9 +147,10 @@ const SHORTCUTS = [
 ];
 
 // ---------------------------------------------------------------- editor
-export default function SlidesEditor({ onStatus, registerDownload }) {
+export default function SlidesEditor({ onStatus, registerDownload, registerSave, initialFile }) {
   const saved = useMemo(loadSaved, []);
   const [pres, setPres] = useState(() => saved?.pres || welcome());
+  const [filePath, setFilePath] = useState(initialFile || null);
   const [cur, setCur] = useState(() => Math.min(saved?.cur || 0, (saved?.pres?.slides?.length || 1) - 1));
   const [selection, setSelection] = useState([]);
   const [editingId, setEditingId] = useState(null);
@@ -537,6 +538,7 @@ export default function SlidesEditor({ onStatus, registerDownload }) {
 
   const openFile = async (file) => {
     if (!file) return;
+    setFilePath(null);
     const ext = file.name.split('.').pop().toLowerCase();
     try {
       status(`Abrindo ${file.name}…`);
@@ -564,6 +566,67 @@ export default function SlidesEditor({ onStatus, registerDownload }) {
       if (openRef.current) openRef.current.value = '';
     }
   };
+  const openedInitialRef = useRef(false);
+  useEffect(() => {
+    if (!initialFile || openedInitialRef.current) return;
+    openedInitialRef.current = true;
+    (async () => {
+      try {
+        const buf = await window.gedition.readFile(initialFile);
+        const name = String(initialFile).split(/[\\\\/]/).pop() || 'apresentacao';
+        const file = new File([buf], name);
+        await openFile(file);
+        setFilePath(initialFile);
+      } catch (e) {
+        console.error(e);
+        onStatus && onStatus(`Erro ao abrir ${initialFile}`);
+      }
+    })();
+  }, [initialFile]);
+
+  const saveToDisk = async () => {
+    if (!window.gedition || !window.gedition.writeFile) {
+      status('Salvo');
+      return;
+    }
+    const name = safeName(pres.title);
+    let target = filePath;
+    if (!target) {
+      target = await window.gedition.showSaveDialog({
+        defaultPath: `${name}.pptx`,
+        filters: [
+          { name: 'PowerPoint', extensions: ['pptx'] },
+          { name: 'ODP', extensions: ['odp'] },
+          { name: 'gEdition Slides', extensions: ['mslide'] },
+        ],
+      });
+      if (!target) return;
+    }
+    const ext = String(target).split('.').pop().toLowerCase();
+    try {
+      if (ext === 'pptx') {
+        const blob = await exportPptx(pres);
+        await window.gedition.writeFile(target, await blob.arrayBuffer());
+      } else if (ext === 'odp') {
+        const blob = await exportOdp(pres);
+        await window.gedition.writeFile(target, await blob.arrayBuffer());
+      } else if (ext === 'mslide') {
+        await window.gedition.writeFile(target, JSON.stringify({ type: 'mslide', schemaVersion: 3, ...pres }));
+      } else {
+        const blob = await exportPptx(pres);
+        await window.gedition.writeFile(target, await blob.arrayBuffer());
+      }
+      setFilePath(target);
+      status('Salvo');
+    } catch (e) {
+      console.error(e);
+      status('Erro ao salvar');
+      window.alert(`Não foi possível salvar.\n${e.message}`);
+    }
+  };
+
+  useEffect(() => { if (registerSave) registerSave(saveToDisk); });
+
   const newPres = () => {
     if (!window.confirm('Criar uma apresentação em branco? A atual será substituída (baixe-a antes se quiser guardá-la).')) return;
     stopEditing();
