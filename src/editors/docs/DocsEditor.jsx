@@ -26,7 +26,7 @@ import {
   Pencil, Eye, Image as ImageIcon, Table as TableIcon, Link as LinkIcon, Minus, Calendar, Omega,
   Bold, Italic, Underline as UnderlineIcon, Strikethrough, Superscript as SupIcon, Subscript as SubIcon,
   RemoveFormatting, X, ExternalLink, Trash2, Keyboard, Maximize, FileCog, SpellCheck, Sigma,
-  MessageSquarePlus, MessageSquareText, UserRound,
+  MessageSquarePlus, MessageSquareText, UserRound, Save, Home,
 } from 'lucide-react';
 import {
   FontSize, ParagraphFormat, PageBreak, SearchHighlight, CommentMark, commentIdsAt, commentAnchors, PageNumber, cellBackground,
@@ -345,7 +345,7 @@ function Outline({ editor, onClose }) {
   );
 }
 
-export default function DocsEditor({ onStatus, registerDownload, registerSave, initialFile }) {
+export default function DocsEditor({ onStatus, registerDownload, registerSave, initialFile, theme, onHome }) {
   const saved = useRef(loadSaved()).current;
   const [title, setTitle] = useState(saved?.title || 'Documento sem título');
   const [filePath, setFilePath] = useState(initialFile || null);
@@ -759,8 +759,11 @@ export default function DocsEditor({ onStatus, registerDownload, registerSave, i
     {
       label: 'Arquivo',
       items: [
+        { label: 'Início', icon: Home, onClick: () => onHome && onHome() },
+        '-',
         { label: 'Novo documento', icon: FilePlus, onClick: newDoc },
         { label: 'Abrir', icon: FolderOpen, shortcut: 'Ctrl+O', onClick: () => openRef.current?.click() },
+        { label: 'Salvar', icon: Save, shortcut: 'Ctrl+S', onClick: saveToDisk },
         '-',
         {
           label: 'Fazer download', icon: Download, submenu: [

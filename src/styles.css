@@ -83,6 +83,18 @@ html, body, #root { height: 100%; margin: 0; font-family: 'Segoe UI', system-ui,
 .slides-stage { flex: 1; display: flex; align-items: center; justify-content: center; background: #e2e8f0; overflow: auto; }
 .ProseMirror blockquote { border-left: 3px solid #cbd5e1; margin-left: 0; padding-left: 12px; color: #475569; }
 
+/* Modo módulo (tela cheia) */
+.module-full { position: relative; height: 100vh; }
+.module-body { padding: 0; overflow: hidden; }
+.home-float {
+  position: fixed; top: 10px; left: 10px; z-index: 50;
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--panel); color: var(--text);
+  cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.12); font-size: 13px;
+}
+.home-float:hover { background: var(--bg); }
+
 /* Tema escuro */
 [data-theme="dark"] {
   --bg: #0b1220;
@@ -177,6 +189,13 @@ html, body, #root { height: 100%; margin: 0; font-family: 'Segoe UI', system-ui,
 .home-footer-brand { font-weight: 600; color: var(--text); }
 .module-topbar .home-back { margin-right: 8px; }
 .office-tabs:empty { display: none; }
+
+/* Draw */
+.draw-wrap { height: 100%; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--panel); }
+.draw-toolbar { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid var(--border); background: var(--panel); flex-wrap: wrap; }
+.draw-toolbar button { padding: 4px 8px; border: 1px solid var(--border); background: var(--panel); border-radius: 4px; cursor: pointer; color: var(--text); font-size: 13px; }
+.draw-toolbar button:hover { background: var(--bg); }
+.draw-wrap .excalidraw { flex: 1; height: 100%; }
 
 /* Draw (em desenvolvimento) */
 .draw-dev {

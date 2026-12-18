@@ -6,7 +6,7 @@ import { saveAs } from 'file-saver';
 import {
   Presentation, Star, Play, ChevronDown, Undo2, Redo2, Scissors, Copy, ClipboardPaste, Trash2, Download,
   FolderOpen, FilePlus, Pencil, Printer, FileCog, Keyboard, Image as ImageIcon, Type, Shapes, Slash,
-  LayoutGrid, StickyNote, Maximize, Plus, EyeOff, Palette, Clapperboard, SlidersHorizontal, CopyPlus,
+  LayoutGrid, StickyNote, Maximize, Plus, EyeOff, Palette, Clapperboard, SlidersHorizontal, CopyPlus, Save, Home,
 } from 'lucide-react';
 import MenuBar, { ContextMenu } from '../docs/MenuBar.jsx';
 import { Modal } from '../docs/DocsEditor.jsx';
@@ -147,7 +147,7 @@ const SHORTCUTS = [
 ];
 
 // ---------------------------------------------------------------- editor
-export default function SlidesEditor({ onStatus, registerDownload, registerSave, initialFile }) {
+export default function SlidesEditor({ onStatus, registerDownload, registerSave, initialFile, onHome }) {
   const saved = useMemo(loadSaved, []);
   const [pres, setPres] = useState(() => saved?.pres || welcome());
   const [filePath, setFilePath] = useState(initialFile || null);
@@ -777,8 +777,11 @@ export default function SlidesEditor({ onStatus, registerDownload, registerSave,
   const menus = [
     {
       label: 'Arquivo', items: [
+        { label: 'Início', icon: Home, onClick: () => onHome && onHome() },
+        '-',
         { label: 'Nova apresentação', icon: FilePlus, onClick: newPres },
         { label: 'Abrir', icon: FolderOpen, shortcut: 'Ctrl+O', onClick: () => openRef.current?.click() },
+        { label: 'Salvar', icon: Save, shortcut: 'Ctrl+S', onClick: saveToDisk },
         { label: 'Fazer download', icon: Download, submenu: [
           { label: 'Microsoft PowerPoint (.pptx)', onClick: () => download('pptx') },
           { label: 'Apresentação ODP (.odp)', onClick: () => download('odp') },

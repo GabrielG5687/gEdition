@@ -49,39 +49,14 @@ export default function App() {
     );
   }
 
-  const Icon = activeMod.icon;
   return (
-    <div className="office">
-      <header className="office-topbar module-topbar" style={{ '--tab-color': activeMod.color }}>
-        <button className="office-btn home-back" onClick={() => setActive(null)} title="Voltar à tela inicial">
-          <ArrowLeft size={16} /> Início
-        </button>
-        <div className="office-brand">
-          <span className="office-logo" style={{ background: activeMod.color }}>g</span>
-          <strong>{activeMod.label}</strong>
-        </div>
-        <div className="office-tabs" />
-        <div className="office-actions">
-          <span className="office-status">{status}</span>
-          <button className="office-btn" title="Salvar" onClick={() => saveRef.current && saveRef.current()}><Save size={16} /> Salvar</button>
-          <button className="office-btn" title="Desfazer"><Undo2 size={16} /></button>
-          <button className="office-btn" title="Refazer"><Redo2 size={16} /></button>
-          <button className="office-btn" title="Exportar" onClick={() => downloadRef.current && downloadRef.current()}><Download size={16} /> Exportar</button>
-          <button className="office-btn" title="Alternar tema" onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}>
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
-        </div>
-      </header>
-      <main className="office-body">
-        {active === 'docs' && <DocsEditor onStatus={setStatus} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} />}
-        {active === 'sheets' && <SheetsEditor onStatus={setStatus} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} />}
-        {active === 'slides' && <SlidesEditor onStatus={setStatus} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} />}
-        {active === 'draw' && <DrawEditor onStatus={setStatus} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} />}
+    <div className="office module-full">
+      <main className="office-body module-body">
+        {active === 'docs' && <DocsEditor onStatus={setStatus} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} theme={theme} onHome={() => setActive(null)} />}
+        {active === 'sheets' && <SheetsEditor onStatus={setStatus} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} theme={theme} onHome={() => setActive(null)} />}
+        {active === 'slides' && <SlidesEditor onStatus={setStatus} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} theme={theme} onHome={() => setActive(null)} />}
+        {active === 'draw' && <DrawEditor onStatus={setStatus} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} theme={theme} onHome={() => setActive(null)} />}
       </main>
-      <footer className="office-footer">
-        <span>Editor ativo: {activeMod.label}</span>
-        <span>Formatos próprios: .mdoc · .msheet · .mslide · .excalidraw</span>
-      </footer>
     </div>
   );
 }

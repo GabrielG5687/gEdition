@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { saveAs } from 'file-saver';
 import {
   Sheet, Star, Plus, Menu, ChevronDown, FilePlus, FolderOpen, Download, Pencil, Printer, Undo2, Redo2, Scissors, Copy,
-  ClipboardPaste, Trash2, Search, Keyboard, Snowflake, Eye, Link as LinkIcon, ExternalLink, Palette, CopyPlus, EyeOff,
+  ClipboardPaste, Trash2, Search, Keyboard, Snowflake, Eye, Link as LinkIcon, ExternalLink, Palette, CopyPlus, EyeOff, Save, Home,
 } from 'lucide-react';
 import MenuBar, { ContextMenu } from '../docs/MenuBar.jsx';
 import { Modal } from '../docs/DocsEditor.jsx';
@@ -74,7 +74,7 @@ function LinkDialog({ initial, onClose, apply }) {
   );
 }
 
-export default function SheetsEditor({ onStatus, registerDownload, registerSave, initialFile }) {
+export default function SheetsEditor({ onStatus, registerDownload, registerSave, initialFile, theme, onHome }) {
   const [book, setBook] = useState(() => loadSaved() || newWorkbook());
   const [filePath, setFilePath] = useState(initialFile || null);
   const [si, setSi] = useState(0);
@@ -756,8 +756,11 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
   const colWord = colsLabel > 1 ? `${colsLabel} colunas` : '1 coluna';
   const menus = [
     { label: 'Arquivo', items: [
+      { label: 'Início', icon: Home, onClick: () => onHome && onHome() },
+      '-',
       { label: 'Nova planilha', icon: FilePlus, onClick: newBook },
       { label: 'Abrir', icon: FolderOpen, shortcut: 'Ctrl+O', onClick: () => openRef.current?.click() },
+      { label: 'Salvar', icon: Save, shortcut: 'Ctrl+S', onClick: saveToDisk },
       { label: 'Fazer download', icon: Download, submenu: [
         { label: 'Microsoft Excel (.xlsx)', onClick: () => download('xlsx') },
         { label: 'Planilha ODS (.ods)', onClick: () => download('ods') },
