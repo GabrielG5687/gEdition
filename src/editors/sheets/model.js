@@ -48,7 +48,7 @@ export function newSheet(name, extra = {}) {
   };
 }
 export function newWorkbook() {
-  return { title: 'Planilha sem título', sheets: [newSheet('Página1')] };
+  return { title: 'Planilha sem título', sheets: [newSheet('Página1')], charts: [] };
 }
 
 export const colWidth = (sh, c) => sh.colW[c] ?? DEFAULT_COL_W;

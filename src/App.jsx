@@ -6,14 +6,6 @@ import SlidesEditor from './editors/slides/SlidesEditor.jsx';
 import DrawEditor from './editors/DrawEditor.jsx';
 import Home from './Home.jsx';
 
-// Migra os dados salvos com o nome antigo do projeto (Mcorp) para as chaves novas.
-for (const k of ['docs:current', 'docs:author', 'slides:current']) {
-  try {
-    const old = localStorage.getItem(`mcorp-${k}`);
-    if (old != null && localStorage.getItem(`gedition-${k}`) == null) localStorage.setItem(`gedition-${k}`, old);
-    localStorage.removeItem(`mcorp-${k}`);
-  } catch { /* armazenamento indisponível */ }
-}
 
 const MODULES = [
   { id: 'docs', label: 'gEdition Docs', icon: FileText, color: '#3F80EA' },
@@ -52,10 +44,10 @@ export default function App() {
   return (
     <div className="office module-full">
       <main className="office-body module-body">
-        {active === 'docs' && <DocsEditor onStatus={setStatus} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} theme={theme} onHome={() => setActive(null)} />}
-        {active === 'sheets' && <SheetsEditor onStatus={setStatus} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} theme={theme} onHome={() => setActive(null)} />}
-        {active === 'slides' && <SlidesEditor onStatus={setStatus} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} theme={theme} onHome={() => setActive(null)} />}
-        {active === 'draw' && <DrawEditor onStatus={setStatus} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} theme={theme} onHome={() => setActive(null)} />}
+        {active === 'docs' && <DocsEditor onStatus={() => {}} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} theme={theme} onHome={() => setActive(null)} />}
+        {active === 'sheets' && <SheetsEditor onStatus={() => {}} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} theme={theme} onHome={() => setActive(null)} />}
+        {active === 'slides' && <SlidesEditor onStatus={() => {}} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} theme={theme} onHome={() => setActive(null)} />}
+        {active === 'draw' && <DrawEditor onStatus={() => {}} registerDownload={(fn) => { downloadRef.current = fn; }} registerSave={(fn) => { saveRef.current = fn; }} initialFile={initialFile} theme={theme} onHome={() => setActive(null)} />}
       </main>
     </div>
   );

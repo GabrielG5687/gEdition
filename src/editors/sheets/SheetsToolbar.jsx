@@ -2,10 +2,11 @@ import React from 'react';
 import {
   Undo2, Redo2, Printer, PaintRoller, Bold, Italic, Strikethrough, Baseline, PaintBucket, Grid3x3, TableCellsMerge,
   AlignLeft, AlignCenter, AlignRight, ArrowUpToLine, AlignVerticalJustifyCenter, ArrowDownToLine, WrapText, Link, Sigma,
-  ChevronDown, Minus, Plus, RemoveFormatting, ListFilter,
+  ChevronDown, Minus, Plus, RemoveFormatting, ListFilter, BarChart3,
 } from 'lucide-react';
 import { Popover, ColorButton, Select, B, FONTS } from '../docs/Toolbar.jsx';
 import { FMT, fmtLabel } from './format.js';
+import { CHART_TYPES } from './charts.js';
 import { DEFAULT_FONT, DEFAULT_SIZE } from './model.js';
 
 const ZOOMS = [50, 75, 90, 100, 125, 150, 200];
@@ -42,7 +43,7 @@ const Item = ({ onClick, children, right, active }) => (
   </div>
 );
 
-export default function SheetsToolbar({ s, st, undo, redo, canUndo, canRedo, print, zoom, setZoom, paint, painting, decimals, insertFn, merge, mergeState, borders, link, filterSort }) {
+export default function SheetsToolbar({ s, st, undo, redo, canUndo, canRedo, print, zoom, setZoom, paint, painting, decimals, insertFn, merge, mergeState, borders, link, filterSort, insertChart }) {
   const size = s.size || DEFAULT_SIZE;
   return (
     <div className="gd-toolbar gsh-toolbar">
@@ -96,6 +97,9 @@ export default function SheetsToolbar({ s, st, undo, redo, canUndo, canRedo, pri
       </Drop>
       <B icon={WrapText} title="Quebra de texto" active={s.wrap} onClick={() => st({ wrap: !s.wrap })} />
       <span className="gd-tb-sep" />
+      <Drop icon={BarChart3} title="Inserir gráfico">
+        {(close) => CHART_TYPES.map((t) => <Item key={t} onClick={() => { insertChart(t); close(); }}>{t === 'column' ? 'Colunas' : t === 'bar' ? 'Barras' : t === 'line' ? 'Linhas' : t === 'area' ? 'Área' : t === 'pie' ? 'Pizza' : t === 'doughnut' ? 'Rosca' : t === 'scatter' ? 'Dispersão' : 'Combinado'}</Item>)}
+      </Drop>
       <B icon={Link} title="Inserir link (Ctrl+K)" onClick={link} />
       <B icon={RemoveFormatting} title="Limpar formatação (Ctrl+\)" onClick={() => st(null)} />
       <Drop icon={ListFilter} title="Classificar intervalo">

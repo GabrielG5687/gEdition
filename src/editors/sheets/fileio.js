@@ -7,6 +7,7 @@ import * as XLSX from 'xlsx';
 import { newSheet, key, usedRange, DEFAULT_COL_W, DEFAULT_ROW_H, DEFAULT_FONT, DEFAULT_SIZE } from './model.js';
 import { Err, createEngine, shiftFormula, errFromText, excelErrorCode, toCanonicalName } from './formulas.js';
 import { displayValue } from './format.js';
+import { injectChartsXlsx } from './xlsxCharts.js';
 
 const EPOCH = Date.UTC(1899, 11, 30);
 const MAX_CELLS = 400000;
@@ -265,7 +266,7 @@ export async function exportXlsx(book) {
     }
     for (const m of sh.merges) ws.mergeCells(m.r1 + 1, m.c1 + 1, m.r2 + 1, m.c2 + 1);
   });
-  const buf = await wb.xlsx.writeBuffer();
+  const buf = await injectChartsXlsx(await wb.xlsx.writeBuffer(), book);
   return new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 
@@ -398,6 +399,7 @@ export function fromJSON(text) {
   if (data?.sheets?.[0]?.grid) {
     return {
       title: data.title || 'Planilha importada',
+      charts: [],
       sheets: data.sheets.map((s) => {
         const sh = newSheet(s.name || 'Página1');
         s.grid.forEach((row, r) => row.forEach((txt, c) => {
@@ -411,5 +413,6 @@ export function fromJSON(text) {
   }
   if (!data?.sheets?.length) throw new Error('Arquivo sem abas');
   data.sheets = data.sheets.map((s) => ({ ...newSheet(s.name), ...s }));
+  data.charts = Array.isArray(data.charts) ? data.charts : [];
   return data;
 }

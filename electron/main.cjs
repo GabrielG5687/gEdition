@@ -3,7 +3,8 @@ const path = require('node:path');
 
 const fs = require('node:fs');
 function parseFileArg(argv) {
-  const cand = argv.find((a) => typeof a === 'string' && !a.startsWith('-') && !a.endsWith('main.cjs') && fs.existsSync(a));
+  const start = app.isPackaged ? 1 : 2;
+  const cand = argv.slice(start).find((a) => typeof a === 'string' && !a.startsWith('-') && !a.endsWith('main.cjs') && fs.existsSync(a));
   return cand || null;
 }
 function moduleForFile(p) {
@@ -26,10 +27,12 @@ function createWindow() {
     minWidth: 900,
     minHeight: 600,
     title: initialModule ? `gEdition ${initialModule}` : 'gEdition',
+    icon: (function(){ try { const p = path.join(__dirname, '..', 'build', 'icon.ico'); return require('node:fs').existsSync(p) ? p : undefined; } catch(e){ return undefined; } })(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: false,
       additionalArguments: [
       ...(initialModule ? [`--module=${initialModule}`] : []),
       ...(initialFile ? [`--file=${initialFile}`] : []),

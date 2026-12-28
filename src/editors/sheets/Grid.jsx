@@ -4,6 +4,7 @@ import {
 } from './model.js';
 import { displayValue, valueKind } from './format.js';
 import { toLocale, formulaRefs } from './formulas.js';
+import ChartLayer from './ChartLayer.jsx';
 
 export const HEADER_W = 46;
 export const HEADER_H = 24;
@@ -29,6 +30,7 @@ function textWidth(text, font) {
 export default function Grid({
   sheet, si, engine, zoom, sel, setSel, editing, setEditing, onCommit, onCancel, showFormulas,
   onResize, onAutoFit, onFill, onContextMenu, onKeyDown, onSinkInput, sinkRef, editorRef, copyRange, onEditorKey,
+  charts, selectedChart, onSelectChart, onChartDouble, onChartContext, onChartCommit,
 }) {
   const z = zoom;
   const HW = Math.round(HEADER_W * Math.max(z, 0.8));
@@ -247,7 +249,8 @@ export default function Grid({
       const dr = q.r > src.r2 ? q.r - src.r2 : q.r < src.r1 ? q.r - src.r1 : 0;
       const dc = q.c > src.c2 ? q.c - src.c2 : q.c < src.c1 ? q.c - src.c1 : 0;
       let dest = src;
-      if (Math.abs(dr) >= Math.abs(dc) && dr) dest = dr > 0 ? { ...src, r2: q.r } : { ...src, r1: q.r };
+      if (dr && dc) dest = { r1: Math.min(src.r1, q.r), r2: Math.max(src.r2, q.r), c1: Math.min(src.c1, q.c), c2: Math.max(src.c2, q.c) };
+      else if (dr) dest = dr > 0 ? { ...src, r2: q.r } : { ...src, r1: q.r };
       else if (dc) dest = dc > 0 ? { ...src, c2: q.c } : { ...src, c1: q.c };
       setDrag({ ...st, dest });
     }, () => {
@@ -469,6 +472,9 @@ export default function Grid({
           {colHeaders(visCols.a, visCols.b, { x: HW + fw, w: paneW }, -(fw + scroll.left))}
           {fr > 0 && rowHeaders(0, fr - 1, { y: HH, h: fh }, 0)}
           {rowHeaders(visRows.a, visRows.b, { y: HH + fh, h: paneH }, -(fh + scroll.top))}
+          <ChartLayer charts={charts} selectedChart={selectedChart} onSelect={onSelectChart}
+            onDouble={onChartDouble} onContext={onChartContext} onCommit={onChartCommit}
+            sheet={sheet} si={si} engine={engine} z={z} scroll={scroll} />
           <div className="gsh-corner" style={{ width: HW, height: HH }}
             onPointerDown={(e) => { e.stopPropagation(); if (editing) onCommit(null); sinkRef.current?.focus(); setSel({ active: { r: 0, c: 0 }, range: { r1: 0, c1: 0, r2: sheet.rows - 1, c2: sheet.cols - 1 }, whole: 'all', noScroll: true }); }} />
           {fr > 0 && <div className="gsh-freeze h" style={{ top: HH + fh - 2, width: size.w }} />}

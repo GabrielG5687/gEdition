@@ -1,7 +1,6 @@
 # gEdition
 
-Protótipo de editor semelhante ao Office, seguindo o planejamento em
-`mcorp-app/.cursor/planejamentos/planejamento-drive/planejamento-mcorp-office.excalidraw`.
+Protótipo de editor semelhante ao Office.
 
 ## Editores
 
@@ -92,4 +91,4 @@ npm run electron:dev
 
 ## Observação
 
-Protótipo isolado, sem backend, banco ou alterações no Mcorp Drive. Formatos próprios sugeridos: `.mdoc`, `.msheet`, `.mslide`, `.excalidraw`.
+Protótipo isolado, sem backend ou banco de dados. Formatos próprios sugeridos: `.mdoc`, `.msheet`, `.mslide`, `.excalidraw`.

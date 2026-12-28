@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { saveAs } from 'file-saver';
 import {
   Sheet, Star, Plus, Menu, ChevronDown, FilePlus, FolderOpen, Download, Pencil, Printer, Undo2, Redo2, Scissors, Copy,
-  ClipboardPaste, Trash2, Search, Keyboard, Snowflake, Eye, Link as LinkIcon, ExternalLink, Palette, CopyPlus, EyeOff, Save, Home,
+  ClipboardPaste, Trash2, Search, Keyboard, Snowflake, Eye, Link as LinkIcon, ExternalLink, Palette, CopyPlus, EyeOff, Save, Home, BarChart3,
 } from 'lucide-react';
 import MenuBar, { ContextMenu } from '../docs/MenuBar.jsx';
 import { Modal } from '../docs/DocsEditor.jsx';
@@ -12,6 +12,8 @@ import '../docs/docs.css';
 import './sheets.css';
 import Grid, { canPoint } from './Grid.jsx';
 import SheetsToolbar from './SheetsToolbar.jsx';
+import ChartDialog from './ChartDialog.jsx';
+import { CHART_TYPES, newChart, readChartData, chartSvg, chartSvgBlob, chartPngBlob } from './charts.js';
 import {
   newWorkbook, newSheet, key, addr, rangeAddr, parseRange, norm, inRange, mergeAt, expandToMerges, setCells, styleRange,
   applyBorders, insertDelete, copyBlock, usedRange, forRange, colName, sheetNameOk, nextSheetName, uid, DEFAULT_FONT, DEFAULT_SIZE,
@@ -22,8 +24,10 @@ import { importXlsx, exportXlsx, importWithSheetJS, exportWithSheetJS, exportDel
 
 const STORAGE_KEY = 'gedition-sheets:current';
 const CLIP_TYPE = 'application/x-gedition-sheets';
+const CHART_CLIP_TYPE = 'application/x-gedition-chart';
 const safeName = (t) => (t || 'planilha').replace(/[\\/:*?"<>|]+/g, '-').trim() || 'planilha';
 const cell1 = (r, c) => ({ r1: r, c1: c, r2: r, c2: c });
+const CHART_LABELS = Object.fromEntries(CHART_TYPES);
 
 function loadSaved() {
   try {
@@ -39,6 +43,7 @@ const SHORTCUTS = [
   ['Colar somente valores', 'Ctrl+Shift+V'], ['Excluir valores', 'Delete'], ['Desfazer / Refazer', 'Ctrl+Z / Ctrl+Y'], ['Negrito / Itálico / Sublinhado', 'Ctrl+B / Ctrl+I / Ctrl+U'],
   ['Inserir data de hoje', 'Ctrl+;'], ['Preencher para baixo', 'Ctrl+D'], ['Localizar e substituir', 'Ctrl+H'], ['Mostrar fórmulas', 'Ctrl+`'],
   ['Página anterior / seguinte', 'Alt+↑ / Alt+↓'], ['Imprimir', 'Ctrl+P'], ['Abrir', 'Ctrl+O'],
+  ['Inserir gráfico', 'Inserir > Gráfico'], ['Mover / redimensionar gráfico', 'Arrastar / alças'], ['Copiar gráfico', 'Selecionar + Ctrl+C / Ctrl+V'],
 ];
 
 function FindDialog({ onClose, find, replace, replaceAll }) {
@@ -90,6 +95,10 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
   const [starred, setStarred] = useState(false);
   const [renaming, setRenaming] = useState(null);
   const [printing, setPrinting] = useState(false);
+  const [selectedChart, setSelectedChart] = useState(null);
+  const [chartDialog, setChartDialog] = useState(null);
+  const chartClip = useRef(null);
+  const selectedChartRef = useRef(null);
   const [, bump] = useState(0);
   const bookRef = useRef(book); bookRef.current = book;
   const siRef = useRef(si); siRef.current = si;
@@ -134,6 +143,62 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
     setBook(r.book); bookRef.current = r.book; setSi(Math.min(r.si, r.book.sheets.length - 1)); setEditing(null); bump((n) => n + 1);
   };
 
+  // ---------------- gráficos
+  const charts = book.charts || [];
+  const sheetCharts = charts.filter((c) => c.sheetId === sheet.id);
+  const selectedChartObj = charts.find((c) => c.id === selectedChart) || null;
+  selectedChartRef.current = selectedChartObj;
+  const commitCharts = (fn) => commit((b) => ({ ...b, charts: fn(b.charts || []) }));
+  const addChart = (type) => {
+    const ch = newChart(sheet.id, type, chartDefaultRange, {
+      x: 90 + (sheetCharts.length % 5) * 24,
+      y: 50 + (sheetCharts.length % 5) * 24,
+    });
+    commitCharts((list) => [...list, ch]);
+    setSelectedChart(ch.id);
+    setChartDialog({ initial: null, type });
+  };
+  const saveChart = (ch) => {
+    commitCharts((list) => list.some((c) => c.id === ch.id) ? list.map((c) => c.id === ch.id ? ch : c) : [...list, ch]);
+    setSelectedChart(ch.id);
+    setChartDialog(null);
+  };
+  const removeChart = (id) => {
+    commitCharts((list) => list.filter((c) => c.id !== id));
+    if (selectedChart === id) setSelectedChart(null);
+    setChartDialog(null);
+  };
+  const duplicateChart = (ch) => {
+    const copy = { ...JSON.parse(JSON.stringify(ch)), id: uid('ch'), x: ch.x + 24, y: ch.y + 24 };
+    commitCharts((list) => [...list, copy]);
+    setSelectedChart(copy.id);
+    return copy;
+  };
+  const exportChart = async (ch, kind) => {
+    const sh = book.sheets.find((s) => s.id === ch.sheetId);
+    const shi = Math.max(0, book.sheets.findIndex((s) => s.id === ch.sheetId));
+    const data = readChartData(ch, sh, shi, engine);
+    const svg = chartSvg(ch, data, ch.w, ch.h);
+    const base = safeName(ch.title || CHART_LABELS[ch.type] || 'grafico');
+    if (kind === 'svg') { saveAs(chartSvgBlob(svg), `${base}.svg`); status('Gráfico exportado em SVG'); return; }
+    try {
+      const blob = await chartPngBlob(svg, ch.w, ch.h);
+      if (blob) saveAs(blob, `${base}.png`);
+      status('Gráfico exportado em PNG');
+    } catch { status('Erro ao exportar PNG'); }
+  };
+  const chartMenu = (e, ch) => setCtx({
+    x: e.clientX, y: e.clientY, items: [
+      { label: 'Editar gráfico', onClick: () => setChartDialog({ initial: ch }) },
+      { label: 'Duplicar gráfico', icon: CopyPlus, onClick: () => duplicateChart(ch) },
+      { label: 'Copiar gráfico', icon: Copy, onClick: () => { chartClip.current = ch; status('Gráfico copiado'); } },
+      { label: 'Exportar como SVG', icon: Download, onClick: () => exportChart(ch, 'svg') },
+      { label: 'Exportar como PNG', icon: Download, onClick: () => exportChart(ch, 'png') },
+      '-',
+      { label: 'Excluir gráfico', icon: Trash2, onClick: () => removeChart(ch.id) },
+    ],
+  });
+
   // ---------------- salvamento automático
   useEffect(() => {
     setSaveState('Salvando…'); status('Salvando…');
@@ -149,6 +214,11 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
   const rg = sel.range;
   const active = sel.active;
   const activeCell = sheet.cells[key(active.r, active.c)];
+  const chartDefaultRange = useMemo(() => {
+    if (rg.r2 > rg.r1 || rg.c2 > rg.c1) return { ...rg };
+    const u = usedRange(sheet);
+    return u ? { r1: 0, c1: 0, r2: Math.min(u.r2, 20), c2: Math.min(u.c2, 6) } : null;
+  }, [rg, sheet]);
   const startEdit = (text, mode = 'enter', fromBar = false) => {
     const m = mergeAt(sheet, active.r, active.c);
     const r = m ? m.r1 : active.r; const c = m ? m.c1 : active.c;
@@ -250,8 +320,78 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
     return { ...range, r2: Math.min(range.r2, Math.max(u.r2, range.r1)), c2: Math.min(range.c2, Math.max(u.c2, range.c1)) };
   };
 
+  const normText = (s) => String(s ?? '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+  const TEXT_LISTS = [
+    ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'],
+    ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'],
+    ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
+    ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
+  ];
+  const matchTextSeq = (value, list) => {
+    const n = normText(value);
+    for (let i = 0; i < list.length; i++) {
+      const base = normText(list[i]);
+      if (n === base) return { index: i, suffix: '' };
+      if (n.startsWith(base) && n.length > base.length) {
+        const suffix = String(value).trim().slice(list[i].length);
+        return { index: i, suffix };
+      }
+    }
+    return null;
+  };
+
   const fill = (src, dest) => updateSheet((s) => {
     const list = [];
+    const rowsChanged = dest.r1 !== src.r1 || dest.r2 !== src.r2;
+    const colsChanged = dest.c1 !== src.c1 || dest.c2 !== src.c2;
+    if (rowsChanged && colsChanged) {
+      const srcRows = src.r2 - src.r1 + 1;
+      const srcCols = src.c2 - src.c1 + 1;
+      const vals = [];
+      let allNum = true;
+      for (let i = 0; i < srcRows; i++) {
+        const row = [];
+        for (let j = 0; j < srcCols; j++) {
+          const cell = s.cells[key(src.r1 + i, src.c1 + j)];
+          if (typeof cell?.v !== 'number') allNum = false;
+          row.push(cell?.v);
+        }
+        vals.push(row);
+      }
+      if (allNum && srcRows >= 1 && srcCols >= 1) {
+        const rowDiffs = [];
+        for (let i = 0; i < srcRows - 1; i++) for (let j = 0; j < srcCols; j++) rowDiffs.push(vals[i + 1][j] - vals[i][j]);
+        const colDiffs = [];
+        for (let i = 0; i < srcRows; i++) for (let j = 0; j < srcCols - 1; j++) colDiffs.push(vals[i][j + 1] - vals[i][j]);
+        const rowStep = rowDiffs.length ? rowDiffs[0] : 0;
+        const colStep = colDiffs.length ? colDiffs[0] : 0;
+        const consistent = rowDiffs.every((d) => d === rowStep) && colDiffs.every((d) => d === colStep);
+        if (consistent) {
+          const base = vals[0][0];
+          const srcCell = s.cells[key(src.r1, src.c1)] || {};
+          for (let r = dest.r1; r <= dest.r2; r++) {
+            for (let c = dest.c1; c <= dest.c2; c++) {
+              if (r >= src.r1 && r <= src.r2 && c >= src.c1 && c <= src.c2) continue;
+              const v = base + rowStep * (r - src.r1) + colStep * (c - src.c1);
+              list.push([key(r, c), { ...srcCell, v }]);
+            }
+          }
+          return setCells(s, list);
+        }
+      }
+      // Fallback: tile the source block for non-numeric (text) 2D expansions.
+      for (let r = dest.r1; r <= dest.r2; r++) {
+        for (let c = dest.c1; c <= dest.c2; c++) {
+          if (r >= src.r1 && r <= src.r2 && c >= src.c1 && c <= src.c2) continue;
+          const sr = src.r1 + ((r - src.r1) % srcRows + srcRows) % srcRows;
+          const sc = src.c1 + ((c - src.c1) % srcCols + srcCols) % srcCols;
+          const cell = s.cells[key(sr, sc)];
+          if (cell) list.push([key(r, c), { ...cell }]);
+        }
+      }
+      if (list.length) return setCells(s, list);
+    }
+
     const vertical = dest.r1 !== src.r1 || dest.r2 !== src.r2;
     const len = vertical ? src.r2 - src.r1 + 1 : src.c2 - src.c1 + 1;
     const lines = vertical ? [src.c1, src.c2] : [src.r1, src.r2];
@@ -259,8 +399,52 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
       const seq = [];
       for (let i = 0; i < len; i++) { const r = vertical ? src.r1 + i : l; const c = vertical ? l : src.c1 + i; seq.push({ r, c, cell: s.cells[key(r, c)] }); }
       const nums = seq.map((x) => x.cell?.v).filter((v) => typeof v === 'number');
-      const series = len >= 2 && nums.length === len && seq.every((x) => x.cell?.f == null);
-      const step = series ? (nums[len - 1] - nums[0]) / (len - 1) : 0;
+      const allNumbers = len >= 1 && nums.length === len && seq.every((x) => x.cell?.f == null);
+      const allNumericStrings = len >= 1 && seq.every((x) => typeof x.cell?.v === 'string' && /^-?\\d+(\\.\\d+)?$/.test(String(x.cell.v).trim()) && x.cell?.f == null);
+      const numericSeries = allNumbers || allNumericStrings;
+      const numericValues = allNumericStrings ? seq.map((x) => Number(String(x.cell.v).trim())) : nums;
+      const series = len >= 2 && numericSeries;
+      const step = series ? (numericValues[len - 1] - numericValues[0]) / (len - 1) : 1;
+
+      // Formatação numérica (decimais e zeros à esquerda).
+      let numDecimals = 0;
+      let numWidth = 0;
+      if (numericSeries) {
+        for (const x of seq) {
+          const raw = allNumericStrings ? String(x.cell.v).trim() : String(x.cell.v);
+          if (raw.includes('.')) numDecimals = Math.max(numDecimals, raw.split('.')[1].length);
+          const intPart = raw.split('.')[0].replace('-', '');
+          numWidth = Math.max(numWidth, intPart.length);
+        }
+      }
+
+      let textSeries = null;
+      if (!numericSeries && seq.every((x) => typeof x.cell?.v === 'string')) {
+        for (const list of TEXT_LISTS) {
+          const isDays = list[0] === 'domingo' || list[0] === 'dom';
+          const parsed = seq.map((x) => matchTextSeq(x.cell.v, list));
+          if (!parsed.every((p) => p)) continue;
+          const indices = parsed.map((p) => p.index);
+          const st = indices.length >= 2 ? indices[1] - indices[0] : 1;
+          if (!indices.every((idx, i) => i === 0 || idx - indices[i - 1] === st)) continue;
+          // Suffix handling.
+          let feiraMode = false;
+          let feiraSuffix = '';
+          if (isDays) {
+            const feiraEntry = parsed.find((p) => p.suffix && /feira/i.test(p.suffix));
+            feiraMode = !!feiraEntry;
+            feiraSuffix = feiraEntry ? feiraEntry.suffix : (parsed[0].suffix || '');
+          } else {
+            if (!parsed.every((p) => p.suffix === parsed[0].suffix)) continue;
+            feiraSuffix = parsed[0].suffix || '';
+          }
+          const srcText = String(seq[0].cell.v);
+          const allUpper = srcText === srcText.toUpperCase() && /[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(srcText);
+          const titleCase = /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(srcText) && srcText.slice(1) === srcText.slice(1).toLowerCase();
+          textSeries = { list, step: st, feiraMode, feiraSuffix, startIndex: indices[0], allUpper, titleCase, isDays };
+          break;
+        }
+      }
       const from = vertical ? dest.r1 : dest.c1; const to = vertical ? dest.r2 : dest.c2;
       const s0 = vertical ? src.r1 : src.c1; const s1 = vertical ? src.r2 : src.c2;
       for (let p = from; p <= to; p++) {
@@ -270,8 +454,35 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
         const r = vertical ? p : l; const c = vertical ? l : p;
         const k = key(r, c);
         if (!srcCell.cell) { list.push([k, null]); continue; }
-        if (series) list.push([k, { ...srcCell.cell, v: nums[0] + step * (p - s0) }]);
-        else if (srcCell.cell.f != null) list.push([k, { ...srcCell.cell, v: null, f: shiftFormula(srcCell.cell.f, r - srcCell.r, c - srcCell.c) }]);
+        if (textSeries) {
+          const offset = p - s0;
+          const idx = ((textSeries.startIndex + textSeries.step * offset) % textSeries.list.length + textSeries.list.length) % textSeries.list.length;
+          const baseDay = textSeries.list[idx];
+          // -feira suffix applies only to weekdays (segunda..sexta), never to sábado/domingo.
+          const isWeekend = baseDay === 'sábado' || baseDay === 'domingo' || baseDay === 'sab' || baseDay === 'dom';
+          let suffix = (textSeries.isDays && isWeekend) ? '' : textSeries.feiraSuffix;
+          let word = baseDay + suffix;
+          if (textSeries.allUpper) word = word.toUpperCase();
+          else if (textSeries.titleCase) word = word.charAt(0).toUpperCase() + word.slice(1);
+          list.push([k, { ...srcCell.cell, v: word }]);
+        } else if (numericSeries) {
+          const offset = p - s0;
+          const rawVal = numericValues[0] + step * offset;
+          if (allNumericStrings) {
+            const neg = rawVal < 0;
+            const abs = Math.abs(rawVal);
+            let intStr = Math.trunc(abs).toString();
+            let fracStr = numDecimals > 0 ? abs.toFixed(numDecimals).split('.')[1] : '';
+            if (numDecimals === 0 && numWidth > intStr.length) intStr = intStr.padStart(numWidth, '0');
+            if (numDecimals > 0 && numWidth > intStr.length) intStr = intStr.padStart(numWidth, '0');
+            let s = numDecimals > 0 ? `${intStr}.${fracStr}` : intStr;
+            if (neg) s = '-' + s;
+            list.push([k, { ...srcCell.cell, v: s }]);
+          } else {
+            const outVal = numDecimals > 0 ? Number(rawVal.toFixed(numDecimals)) : Math.round(rawVal);
+            list.push([k, { ...srcCell.cell, v: outVal }]);
+          }
+        } else if (srcCell.cell.f != null) list.push([k, { ...srcCell.cell, v: null, f: shiftFormula(srcCell.cell.f, r - srcCell.r, c - srcCell.c) }]);
         else list.push([k, { ...srcCell.cell }]);
       }
     }
@@ -413,6 +624,14 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
     const onCopy = (e) => {
       if (!inGrid()) return;
       e.preventDefault();
+      const ch = selectedChartRef.current;
+      if (ch && e.type === 'copy') {
+        chartClip.current = ch;
+        e.clipboardData.setData(CHART_CLIP_TYPE, JSON.stringify(ch));
+        e.clipboardData.setData('text/plain', '');
+        status('Gráfico copiado');
+        return;
+      }
       const { data, text } = copySel(e.type === 'cut');
       clipRef.current = data;
       e.clipboardData.setData('text/plain', text);
@@ -421,6 +640,11 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
     const onPaste = (e) => {
       if (!inGrid()) return;
       e.preventDefault();
+      const chartJson = e.clipboardData.getData(CHART_CLIP_TYPE);
+      if (chartJson) {
+        try { const ch = { ...JSON.parse(chartJson), id: uid('ch'), x: (JSON.parse(chartJson).x || 80) + 24, y: (JSON.parse(chartJson).y || 60) + 24 }; commitCharts((list) => [...list, ch]); setSelectedChart(ch.id); status('Gráfico colado'); } catch {}
+        return;
+      }
       const mine = e.clipboardData.getData(CLIP_TYPE);
       if (mine && clipRef.current) { pasteData(clipRef.current, pasteMode.current); pasteMode.current = 'all'; return; }
       const text = e.clipboardData.getData('text/plain');
@@ -450,7 +674,23 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
   const gridKey = (e) => {
     const mod = e.ctrlKey || e.metaKey;
     const k = e.key;
+    const lk = k.toLowerCase();
     const arrows = { ArrowDown: [1, 0], ArrowUp: [-1, 0], ArrowRight: [0, 1], ArrowLeft: [0, -1] };
+    if (selectedChartObj) {
+      const ch = selectedChartObj;
+      if (mod && lk === 'c') { e.preventDefault(); chartClip.current = ch; status('Gráfico copiado'); return; }
+      if (mod && lk === 'v' && chartClip.current) { e.preventDefault(); duplicateChart(chartClip.current); status('Gráfico colado'); return; }
+      if (arrows[k]) {
+        e.preventDefault();
+        const step = e.shiftKey ? 1 : 10;
+        const dx = arrows[k][1] * step; const dy = arrows[k][0] * step;
+        commitCharts((list) => list.map((c) => c.id === ch.id ? { ...c, x: Math.max(0, c.x + dx), y: Math.max(0, c.y + dy) } : c));
+        return;
+      }
+      if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); removeChart(ch.id); return; }
+      if (k === 'Escape') { e.preventDefault(); setSelectedChart(null); return; }
+      if (k === 'Enter') { e.preventDefault(); setChartDialog({ initial: ch }); return; }
+    }
     if (e.altKey && (k === 'ArrowDown' || k === 'ArrowUp')) { e.preventDefault(); switchSheet(sheetIdx + (k === 'ArrowDown' ? 1 : -1)); return; }
     if (arrows[k]) {
       e.preventDefault();
@@ -474,8 +714,7 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
     if (mod && k === ' ') { e.preventDefault(); setSel({ active, range: { r1: 0, r2: sheet.rows - 1, c1: rg.c1, c2: rg.c2 }, whole: 'col', noScroll: true }); return; }
     if (e.shiftKey && k === ' ') { e.preventDefault(); setSel({ active, range: { c1: 0, c2: sheet.cols - 1, r1: rg.r1, r2: rg.r2 }, whole: 'row', noScroll: true }); return; }
     if (!mod) return;
-    const lk = k.toLowerCase();
-    if (lk === 'z' && !e.shiftKey) { e.preventDefault(); undo(); } else if (lk === 'y' || (lk === 'z' && e.shiftKey)) { e.preventDefault(); redo(); } else if (lk === 'b') { e.preventDefault(); applyStyle({ b: !firstStyle.b }); } else if (lk === 'i') { e.preventDefault(); applyStyle({ i: !firstStyle.i }); } else if (lk === 'u') { e.preventDefault(); applyStyle({ u: !firstStyle.u }); } else if (lk === 'a') { e.preventDefault(); setSel({ active, range: { r1: 0, c1: 0, r2: sheet.rows - 1, c2: sheet.cols - 1 }, whole: 'all', noScroll: true }); } else if (lk === 'd') { e.preventDefault(); if (rg.r2 > rg.r1) fill({ ...rg, r2: rg.r1 }, rg); } else if (lk === 'h' || lk === 'f') { e.preventDefault(); setDialog('find'); } else if (lk === 'k') { e.preventDefault(); setDialog('link'); } else if (lk === 'p') { e.preventDefault(); print(); } else if (lk === 'o') { e.preventDefault(); openRef.current?.click(); } else if (lk === 's') { e.preventDefault(); status('Salvo automaticamente no navegador'); } else if (k === ';') {
+    if (lk === 'z' && !e.shiftKey) { e.preventDefault(); undo(); } else if (lk === 'y' || (lk === 'z' && e.shiftKey)) { e.preventDefault(); redo(); } else if (lk === 'b') { e.preventDefault(); applyStyle({ b: !firstStyle.b }); } else if (lk === 'i') { e.preventDefault(); applyStyle({ i: !firstStyle.i }); } else if (lk === 'u') { e.preventDefault(); applyStyle({ u: !firstStyle.u }); } else if (lk === 'a') { e.preventDefault(); setSel({ active, range: { r1: 0, c1: 0, r2: sheet.rows - 1, c2: sheet.cols - 1 }, whole: 'all', noScroll: true }); } else if (lk === 'd') { e.preventDefault(); if (rg.r2 > rg.r1) fill({ ...rg, r2: rg.r1 }, rg); } else if (lk === 'h' || lk === 'f') { e.preventDefault(); setDialog('find'); } else if (lk === 'k') { e.preventDefault(); setDialog('link'); } else if (lk === 'p') { e.preventDefault(); print(); } else if (lk === 'o') { e.preventDefault(); openPicker(); } else if (lk === 's') { e.preventDefault(); status('Salvo automaticamente no navegador'); } else if (k === ';') {
       e.preventDefault(); const d = new Date(); startEdit(`${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`);
     } else if (k === '`' || k === "'") { e.preventDefault(); setShowFormulas((x) => !x); } else if (k === '\\') { e.preventDefault(); applyStyle(null); } else if (lk === 'v' && e.shiftKey) { pasteMode.current = 'values'; }
   };
@@ -550,20 +789,48 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
       const buf = await file.arrayBuffer();
       const ext = file.name.split('.').pop().toLowerCase();
       let res;
-      if (ext === 'msheet') res = { sheets: fromJSON(new TextDecoder().decode(buf)).sheets, truncated: false };
-      else if (ext === 'xlsx' || ext === 'xlsm') res = await importXlsx(buf);
-      else res = importWithSheetJS(buf, file.name);
+      if (ext === 'msheet') {
+        const loaded = fromJSON(new TextDecoder().decode(buf));
+        res = { sheets: loaded.sheets, charts: loaded.charts || [], title: loaded.title, truncated: false };
+      } else if (ext === 'xlsx' || ext === 'xlsm') {
+        try { res = await importXlsx(buf); }
+        catch (e1) { console.warn('ExcelJS falhou, tentando SheetJS:', e1); res = importWithSheetJS(buf, file.name); }
+      } else res = importWithSheetJS(buf, file.name);
       setEditing(null);
-      commit(() => ({ title: file.name.replace(/\.[^.]+$/, ''), sheets: res.sheets }));
+      setSelectedChart(null);
+      commit(() => ({ title: res.title || file.name.replace(/\.[^.]+$/, ''), sheets: res.sheets, charts: res.charts || [] }));
       const first = Math.max(0, res.sheets.findIndex((s) => !s.hidden));
       setSi(first); setSel({ active: { r: 0, c: 0 }, range: cell1(0, 0) });
       status(res.truncated ? `Aberto ${file.name} (parte das células ficou de fora)` : `Aberto ${file.name}`);
       focusGrid();
     } catch (err) {
-      console.error(err);
+      console.error(`Erro ao abrir ${file.name}:`, err);
       status(`Erro ao abrir ${file.name}`);
-      window.alert(`Não foi possível abrir ${file.name}.\n${err.message}`);
+      window.alert(`Não foi possível abrir ${file.name}.\n${err?.message || err}`);
     } finally { if (openRef.current) openRef.current.value = ''; }
+  };
+  const openPicker = async () => {
+    if (!window.gedition?.showOpenDialog) { openRef.current?.click(); return; }
+    try {
+      const paths = await window.gedition.showOpenDialog({
+        title: 'Abrir planilha',
+        properties: ['openFile'],
+        filters: [
+          { name: 'Planilhas', extensions: ['xlsx', 'xlsm', 'xls', 'ods', 'csv', 'tsv', 'txt', 'msheet'] },
+          { name: 'Todos os arquivos', extensions: ['*'] },
+        ],
+      });
+      const p = paths?.[0];
+      if (!p) return;
+      const buf = await window.gedition.readFile(p);
+      const name = String(p).split(/[\\/]/).pop() || 'planilha';
+      await openFile(new File([buf], name));
+      setFilePath(p);
+    } catch (err) {
+      console.error(err);
+      status('Erro ao abrir arquivo');
+      window.alert(`Não foi possível abrir o arquivo.\n${err.message}`);
+    }
   };
   const openedInitialRef = useRef(false);
   useEffect(() => {
@@ -637,7 +904,7 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
 
   const newBook = () => {
     if (!window.confirm('Criar uma planilha em branco? A atual será substituída (baixe-a antes se quiser guardá-la).')) return;
-    setEditing(null); commit(() => newWorkbook()); setSi(0); setSel({ active: { r: 0, c: 0 }, range: cell1(0, 0) });
+    setEditing(null); setSelectedChart(null); setChartDialog(null); commit(() => newWorkbook()); setSi(0); setSel({ active: { r: 0, c: 0 }, range: cell1(0, 0) });
     setTimeout(() => titleRef.current?.select(), 0);
   };
   const print = () => {
@@ -759,7 +1026,7 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
       { label: 'Início', icon: Home, onClick: () => onHome && onHome() },
       '-',
       { label: 'Nova planilha', icon: FilePlus, onClick: newBook },
-      { label: 'Abrir', icon: FolderOpen, shortcut: 'Ctrl+O', onClick: () => openRef.current?.click() },
+      { label: 'Abrir', icon: FolderOpen, shortcut: 'Ctrl+O', onClick: openPicker },
       { label: 'Salvar', icon: Save, shortcut: 'Ctrl+S', onClick: saveToDisk },
       { label: 'Fazer download', icon: Download, submenu: [
         { label: 'Microsoft Excel (.xlsx)', onClick: () => download('xlsx') },
@@ -777,13 +1044,13 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
       { label: 'Desfazer', icon: Undo2, shortcut: 'Ctrl+Z', onClick: undo, disabled: !undoStack.current.length },
       { label: 'Refazer', icon: Redo2, shortcut: 'Ctrl+Y', onClick: redo, disabled: !redoStack.current.length }, '-',
       { label: 'Recortar', icon: Scissors, shortcut: 'Ctrl+X', onClick: () => { clipRef.current = copySel(true).data; } },
-      { label: 'Copiar', icon: Copy, shortcut: 'Ctrl+C', onClick: () => { const { data, text } = copySel(false); clipRef.current = data; navigator.clipboard?.writeText(text).catch(() => {}); } },
-      { label: 'Colar', icon: ClipboardPaste, shortcut: 'Ctrl+V', onClick: () => (clipRef.current ? pasteData(clipRef.current) : pasteFromSystem('all')) },
+      { label: 'Copiar', icon: Copy, shortcut: 'Ctrl+C', onClick: () => { if (selectedChartObj) { chartClip.current = selectedChartObj; status('Gráfico copiado'); return; } const { data, text } = copySel(false); clipRef.current = data; navigator.clipboard?.writeText(text).catch(() => {}); } },
+      { label: 'Colar', icon: ClipboardPaste, shortcut: 'Ctrl+V', onClick: () => { if (chartClip.current) { duplicateChart(chartClip.current); status('Gráfico colado'); return; } clipRef.current ? pasteData(clipRef.current) : pasteFromSystem('all'); } },
       { label: 'Colar especial', submenu: [
         { label: 'Somente valores', shortcut: 'Ctrl+Shift+V', onClick: () => clipRef.current && pasteData(clipRef.current, 'values'), disabled: !clipRef.current },
         { label: 'Somente formatação', onClick: () => clipRef.current && pasteData(clipRef.current, 'format'), disabled: !clipRef.current },
       ] }, '-',
-      { label: 'Excluir valores', icon: Trash2, shortcut: 'Delete', onClick: () => clearValues() },
+      { label: 'Excluir valores', icon: Trash2, shortcut: 'Delete', onClick: () => selectedChartObj ? removeChart(selectedChartObj.id) : clearValues() },
       { label: `Excluir ${rowWord}`, onClick: () => deleteRC('row') },
       { label: `Excluir ${colWord}`, onClick: () => deleteRC('col') }, '-',
       { label: 'Localizar e substituir', icon: Search, shortcut: 'Ctrl+H', onClick: () => setDialog('find') },
@@ -803,6 +1070,7 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
       { label: 'Página', icon: Plus, onClick: addSheet },
       { label: 'Função', submenu: ['SOMA', 'MÉDIA', 'CONT.NÚM', 'MÁXIMO', 'MÍNIMO', 'SE', 'PROCV', 'SOMASE', 'CONT.SE', 'SEERRO', 'HOJE', 'CONCATENAR'].map((n) => ({ label: n, onClick: () => insertFn(n) })) },
       { label: 'Link', icon: LinkIcon, shortcut: 'Ctrl+K', onClick: () => setDialog('link') },
+      { label: 'Gráfico', icon: BarChart3, submenu: CHART_TYPES.map((t) => ({ label: CHART_LABELS[t], onClick: () => addChart(t) })) },
     ] },
     { label: 'Formatar', items: [
       { label: 'Número', submenu: fmtItems },
@@ -825,14 +1093,18 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
       { label: 'Classificar intervalo (Z → A)', onClick: () => sortRange(false) },
       { label: 'Cortar espaços em branco', onClick: trimSpaces },
     ] },
+    ...(sheetCharts.length ? [{ label: 'Gráficos', items: sheetCharts.map((c, i) => ({
+      label: c.title || `${CHART_LABELS[c.type] || 'Gráfico'} ${i + 1}`, icon: BarChart3,
+      onClick: () => { setSelectedChart(c.id); setChartDialog({ initial: c }); },
+    })) }] : []),
     { label: 'Ajuda', items: [{ label: 'Atalhos do teclado', icon: Keyboard, onClick: () => setDialog('shortcuts') }] },
   ];
 
   const gridMenu = (e, area) => {
     const items = [
       { label: 'Recortar', icon: Scissors, shortcut: 'Ctrl+X', onClick: () => { clipRef.current = copySel(true).data; } },
-      { label: 'Copiar', icon: Copy, shortcut: 'Ctrl+C', onClick: () => { const { data, text } = copySel(false); clipRef.current = data; navigator.clipboard?.writeText(text).catch(() => {}); } },
-      { label: 'Colar', icon: ClipboardPaste, shortcut: 'Ctrl+V', onClick: () => (clipRef.current ? pasteData(clipRef.current) : pasteFromSystem('all')) },
+      { label: 'Copiar', icon: Copy, shortcut: 'Ctrl+C', onClick: () => { if (selectedChartObj) { chartClip.current = selectedChartObj; status('Gráfico copiado'); return; } const { data, text } = copySel(false); clipRef.current = data; navigator.clipboard?.writeText(text).catch(() => {}); } },
+      { label: 'Colar', icon: ClipboardPaste, shortcut: 'Ctrl+V', onClick: () => { if (chartClip.current) { duplicateChart(chartClip.current); status('Gráfico colado'); return; } clipRef.current ? pasteData(clipRef.current) : pasteFromSystem('all'); } },
       { label: 'Colar especial', submenu: [{ label: 'Somente valores', onClick: () => clipRef.current && pasteData(clipRef.current, 'values') }, { label: 'Somente formatação', onClick: () => clipRef.current && pasteData(clipRef.current, 'format') }] }, '-',
       ...(area !== 'col' ? [{ label: `Inserir ${rowWord} acima`, onClick: () => insertRC('row', 'before') }, { label: `Inserir ${rowWord} abaixo`, onClick: () => insertRC('row', 'after') }] : []),
       ...(area !== 'row' ? [{ label: `Inserir ${colWord} à esquerda`, onClick: () => insertRC('col', 'before') }, { label: `Inserir ${colWord} à direita`, onClick: () => insertRC('col', 'after') }] : []), '-',
@@ -898,7 +1170,7 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
         s={firstStyle} st={applyStyle} undo={undo} redo={redo} canUndo={!!undoStack.current.length} canRedo={!!redoStack.current.length}
         print={print} zoom={zoom} setZoom={setZoom} paint={startPaint} painting={!!painting} decimals={decimals} insertFn={insertFn}
         merge={merge} borders={(kind) => updateSheet((s) => applyBorders(s, rg, kind, { style: 'thin', color: '#000000' }))}
-        link={() => setDialog('link')} filterSort={sortRange}
+        link={() => setDialog('link')} filterSort={sortRange} insertChart={addChart}
       />
 
       <div className="gsh-fbar">
@@ -916,11 +1188,14 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
 
       <div className={`gsh-body${painting ? ' painting' : ''}`}>
         <Grid
-          sheet={sheet} si={sheetIdx} engine={engine} zoom={zoom / 100} sel={sel} setSel={setSel}
+          sheet={sheet} si={sheetIdx} engine={engine}           zoom={zoom / 100} sel={sel} setSel={(s) => { setSelectedChart(null); setSel(s); }}
           editing={editing && !editing.start ? editing : null} setEditing={setEditing} onCommit={commitEdit} onCancel={cancelEdit}
           showFormulas={showFormulas} onResize={resize} onAutoFit={autoFit} onFill={onFill} onContextMenu={gridMenu}
           onKeyDown={gridKey} onSinkInput={(t) => startEdit(t, 'enter')} sinkRef={sinkRef} editorRef={editorRef}
           copyRange={copyInfo && copyInfo.sheetId === sheet.id ? copyInfo.range : null} onEditorKey={editorKey}
+          charts={sheetCharts} selectedChart={selectedChart} onSelectChart={(id) => { setSelectedChart(id); if (id) focusGrid(); }}
+          onChartDouble={(ch) => setChartDialog({ initial: ch })} onChartContext={chartMenu}
+          onChartCommit={(ch) => commitCharts((list) => list.map((c) => c.id === ch.id ? ch : c))}
         />
       </div>
 
@@ -945,6 +1220,9 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
       </footer>
 
       {ctx && <ContextMenu menu={ctx} onClose={() => setCtx(null)} />}
+      {chartDialog && <ChartDialog book={book} si={sheetIdx} engine={engine} initial={chartDialog.initial} type={chartDialog.type}
+        defaultRange={chartDefaultRange} onSave={saveChart} onDelete={removeChart} onExport={exportChart}
+        onClose={() => { setChartDialog(null); focusGrid(); }} />}
       {dialog === 'find' && <FindDialog onClose={() => { setDialog(null); focusGrid(); }} find={find} replace={replace} replaceAll={replaceAll} />}
       {dialog === 'link' && <LinkDialog initial={activeCell?.link} onClose={() => { setDialog(null); focusGrid(); }} apply={(u) => updateSheet((s) => { const cc = s.cells[key(active.r, active.c)] || {}; return setCells(s, [[key(active.r, active.c), { ...cc, v: cc.v ?? (u || null), link: u || undefined }]]); })} />}
       {dialog === 'shortcuts' && (
@@ -961,7 +1239,12 @@ export default function SheetsEditor({ onStatus, registerDownload, registerSave,
 function PrintView({ book, si, engine }) {
   const sh = book.sheets[si];
   const u = usedRange(sh);
-  if (!u) return <div className="gsh-print" />;
+  const sheetCharts = (book.charts || []).filter((ch) => ch.sheetId === sh.id);
+  const charts = sheetCharts.map((ch) => (
+    <div key={ch.id} style={{ pageBreakInside: 'avoid', margin: '14px 0' }}
+      dangerouslySetInnerHTML={{ __html: chartSvg(ch, readChartData(ch, sh, si, engine), ch.w, ch.h) }} />
+  ));
+  if (!u) return <div className="gsh-print">{charts}</div>;
   const covered = new Set();
   sh.merges.forEach((m) => forRange(m, (r, c) => { if (r !== m.r1 || c !== m.c1) covered.add(key(r, c)); }));
   const rows = [];
@@ -984,7 +1267,7 @@ function PrintView({ book, si, engine }) {
     }
     rows.push(<tr key={r} style={{ height: sh.rowH[r] ?? 21 }}>{tds}</tr>);
   }
-  return <div className="gsh-print"><table><tbody>{rows}</tbody></table></div>;
+  return <div className="gsh-print"><table><tbody>{rows}</tbody></table>{charts}</div>;
 }
 
 export { Err };

@@ -63,7 +63,7 @@ export default function Home({ onOpen, theme, onToggleTheme }) {
       <footer className="home-footer">
         <span className="home-footer-item"><ShieldCheck size={14} /> Ambiente seguro</span>
         <span className="home-footer-item home-footer-brand">gEdition</span>
-        <span className="home-footer-item">Grupo Machado • Tecnologia que conecta</span>
+        <span className="home-footer-item">Tecnologia que conecta</span>
       </footer>
     </div>
   );
