@@ -1,0 +1,477 @@
+/* gEdition — barra superior dos editores: um cartão com título, menus e ferramentas.
+   Vem depois de office.css e vale mais que docs.css, que carrega com o editor. */
+.office-app {
+  --office-page: #eaf0fb;
+  --office-card: #fbfcff;
+  --office-tools: #eef3fc;
+  --office-line: #d3dff3;
+  --office-control: #fff;
+  /* Fundo do botão Salvar: texto branco legível nos dois temas */
+  --office-solid: var(--bs-primary);
+  --office-present: #27304d;
+  --office-gap: 8px;
+  /* O cinza do tema não chega ao contraste mínimo sobre o cartão */
+  --office-muted: color-mix(
+    in srgb,
+    var(--bs-emphasis-color) 86%,
+    var(--office-card)
+  );
+  background: var(--office-page);
+}
+
+[data-bs-theme="dark"] .office-app {
+  --office-page: var(--bs-body-bg);
+  --office-card: var(--bs-secondary-bg);
+  --office-tools: color-mix(
+    in srgb,
+    var(--bs-body-bg) 55%,
+    var(--bs-secondary-bg)
+  );
+  --office-line: var(--bs-border-color);
+  --office-control: color-mix(
+    in srgb,
+    var(--bs-emphasis-color) 5%,
+    var(--bs-secondary-bg)
+  );
+  --office-present: #3b4672;
+}
+
+.office-app--draw {
+  --office-solid: #7c3aed;
+}
+
+.office-app--docs {
+  --office-solid: #2563eb;
+}
+
+.office-app--sheets {
+  --office-solid: #15803d;
+}
+
+.office-app--slides {
+  --office-solid: #c2410c;
+}
+
+/* ---------- Título e ações ---------- */
+.office-app .office-topbar {
+  position: relative;
+  z-index: 60;
+  min-height: 62px;
+  margin: var(--office-gap);
+  padding: 8px 14px 6px 10px;
+  background: var(--office-card);
+  border: 1px solid var(--office-line);
+  border-radius: 20px;
+  container: office-topbar / inline-size;
+}
+
+/* Com menus embaixo, o cartão continua no editor */
+.office-app:is(.office-app--docs, .office-app--sheets, .office-app--slides)
+  .office-topbar {
+  min-height: 62px;
+  margin-bottom: 0;
+  padding-bottom: 6px;
+  background: var(--office-card);
+  border: 1px solid var(--office-line);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+}
+
+.office-app .office-icon-btn--back {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border: 1px solid var(--office-line);
+  border-radius: 50%;
+  background: var(--office-control);
+  color: var(--office-strong);
+}
+
+.office-app .office-topbar__product {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+
+.office-app .office-topbar__name {
+  padding: 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+}
+
+.office-app .office-topbar__product-name {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.office-app .office-status:not(:empty) {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--office-line);
+  border-radius: 12px;
+}
+
+.office-app .office-status--dirty::after {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--office-kind);
+  content: "";
+}
+
+.office-app .office-topbar__actions {
+  padding-left: 10px;
+  border-left: 1px solid var(--office-line);
+}
+
+.office-app .office-btn {
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-color: var(--office-line);
+  border-radius: 12px;
+  background: var(--office-control);
+  color: var(--office-strong);
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.office-app .office-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--office-kind) 45%, var(--office-line));
+  background: color-mix(in srgb, var(--office-kind) 8%, var(--office-control));
+}
+
+.office-app .office-btn--primary,
+.office-app .office-btn--primary:hover:not(:disabled) {
+  padding: 0 18px;
+  border-color: var(--office-solid);
+  background: var(--office-solid);
+  color: #fff;
+}
+
+.office-app .office-btn--primary:not(:disabled) {
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--office-solid) 30%, transparent);
+}
+
+.office-app .office-btn--strong,
+.office-app .office-btn--strong:hover:not(:disabled) {
+  border-color: var(--office-present);
+  background: var(--office-present);
+  color: #fff;
+}
+
+.office-app
+  .office-btn:is(.office-btn--primary, .office-btn--strong):hover:not(
+    :disabled
+  ) {
+  filter: brightness(0.92);
+}
+
+.office-app .office-split > .office-btn.dropdown-toggle {
+  padding: 0 11px;
+  border-left-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Pouco espaço: o Histórico fica só com o ícone e sobra lugar para o nome */
+@container office-topbar (max-width: 1180px) {
+  .office-app .office-btn--history .office-btn__label {
+    display: none;
+  }
+}
+
+/* ---------- Menus e ferramentas ---------- */
+.office-app .gdocs {
+  background: var(--office-page);
+}
+
+/* A largura do cartão decide o arranjo: o menu lateral do gEdition abre e fecha */
+.office-app .gd-chrome {
+  position: relative;
+  z-index: 50;
+  flex: 0 0 auto;
+  margin: 0 var(--office-gap) var(--office-gap);
+  background: var(--office-card);
+  border: 1px solid var(--office-line);
+  border-top: 0;
+  border-radius: 0 0 20px 20px;
+  box-shadow: 0 2px 8px rgba(30, 58, 110, 0.06);
+  container: office-chrome / inline-size;
+}
+
+.office-app .gdocs:fullscreen .gd-chrome {
+  margin-top: var(--office-gap);
+  border-top: 1px solid var(--office-line);
+  border-radius: 20px;
+}
+
+.office-app .gdocs .gd-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 8px;
+  padding: 0 10px 8px;
+  background: transparent;
+}
+
+.gd-header-aside {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.office-app .gdocs .gd-toolbar {
+  grid-column: 1 / -1;
+  gap: 2px 1px;
+  margin: 4px 0 0;
+  padding: 4px 8px;
+  border: 1px solid var(--office-line);
+  border-radius: 20px;
+  background: var(--office-tools);
+}
+
+.office-app .gdocs .gd-menubar {
+  gap: 4px;
+  margin-left: 0;
+}
+
+.office-app .gdocs .gd-menubar-btn {
+  position: relative;
+  padding: 6px 10px 8px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+/* Traço na cor do editor no menu aberto ou apontado */
+.office-app .gdocs .gd-menubar-btn::after {
+  position: absolute;
+  right: 8px;
+  bottom: 1px;
+  left: 8px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--office-kind);
+  content: "";
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.office-app .gdocs .gd-menubar-btn:is(:hover, .active)::after {
+  opacity: 1;
+  transform: none;
+}
+
+.office-app .gdocs .gd-menubar-btn.active {
+  font-weight: 600;
+}
+
+.office-app .gdocs :is(.gd-toolbar, .gd-header-aside) .gd-tb-btn,
+.office-app .gdocs .gd-toolbar .gd-tb-select {
+  border-radius: 8px;
+}
+
+.office-app .gdocs .gd-toolbar .gd-tb-select {
+  margin: 0 2px;
+  padding: 0 8px;
+  border: 1px solid var(--office-line);
+  background: var(--office-control);
+}
+
+.office-app .gdocs .gd-toolbar .gd-tb-select:is(:hover, .active) {
+  border-color: var(--gd-accent);
+}
+
+.gd-tb-group {
+  display: inline-flex;
+  align-items: center;
+}
+
+.office-app .gdocs .gd-tb-group {
+  margin: 0 2px;
+  border: 1px solid var(--office-line);
+  border-radius: 9px;
+  background: var(--office-control);
+}
+
+.office-app .gdocs .gd-tb-group :is(.gd-tb-size, .gsh-size-btn) {
+  height: 22px;
+  border-color: var(--office-line);
+  border-radius: 6px;
+}
+
+.office-app .gdocs .gd-toolbar .gd-tb-sep {
+  background: var(--office-line);
+}
+
+.office-app .gdocs .gd-presence-state {
+  padding: 5px 12px;
+}
+
+/* Sobra largura: presença e comentários vão para a linha das ferramentas, se ela existir */
+@container office-chrome (min-width: 1420px) {
+  .office-app .gdocs .gd-header:has(.gd-toolbar) .gd-header-main {
+    grid-column: 1 / -1;
+  }
+
+  .office-app .gdocs .gd-header:has(.gd-toolbar) .gd-header-aside {
+    grid-row: 2;
+    grid-column: 2;
+    margin-top: 4px;
+  }
+
+  .office-app .gdocs .gd-header-aside ~ .gd-toolbar {
+    grid-row: 2;
+    grid-column: 1;
+  }
+}
+
+/* Celular: os menus quebram linha em vez de passar por baixo dos comentários */
+@container office-chrome (max-width: 640px) {
+  .office-app .gdocs .gd-menubar {
+    flex-wrap: wrap;
+  }
+
+  .office-app .gdocs .gd-menubar-btn {
+    padding: 4px 7px 6px;
+    font-size: 13px;
+  }
+}
+
+/* Com folga, botões maiores */
+@container office-chrome (min-width: 1580px) {
+  .office-app .gdocs .gd-toolbar {
+    padding: 5px 10px;
+  }
+
+  .office-app .gdocs .gd-toolbar .gd-tb-btn {
+    min-width: 32px;
+    height: 32px;
+  }
+
+  .office-app .gdocs .gd-toolbar .gd-tb-select {
+    height: 32px;
+  }
+
+  .office-app .gdocs .gd-toolbar .gs-split-arrow {
+    min-width: 18px;
+  }
+}
+
+/* Planilhas: a barra de fórmulas acompanha o cartão */
+.office-app .gsheets .gsh-fbar {
+  margin: 0 var(--office-gap);
+  border-radius: 10px 10px 0 0;
+}
+
+/* ---------- Avisos entre o título e os menus: seguem dentro do cartão ---------- */
+.office-app:is(.office-app--docs, .office-app--sheets, .office-app--slides)
+  > .office-banner,
+.office-app .gdocs > :is(.gsh-notice, .gs-notice) {
+  margin: 0 var(--office-gap);
+  border-right: 1px solid var(--office-line);
+  border-left: 1px solid var(--office-line);
+}
+
+/* ---------- Esboço ---------- */
+.office-app .office-skeleton {
+  background: var(--office-page);
+}
+
+.office-skeleton__chrome {
+  margin: 0 var(--office-gap) var(--office-gap);
+  padding: 4px 10px 8px;
+  background: var(--office-card);
+  border: 1px solid var(--office-line);
+  border-top: 0;
+  border-radius: 0 0 20px 20px;
+}
+
+.office-app .office-skeleton__toolbar {
+  margin: 6px 0 0;
+  border-radius: 20px;
+}
+
+/* ---------- Telas menores ---------- */
+@media (max-width: 1399.98px) {
+  .office-app .office-btn {
+    padding: 0 11px;
+  }
+
+  .office-app .office-btn--primary,
+  .office-app .office-btn--primary:hover:not(:disabled) {
+    padding: 0 14px;
+  }
+}
+
+/* Tela baixa: a barra devolve altura para o conteúdo */
+@media (max-height: 760px) {
+  .office-app .office-topbar,
+  .office-app:is(.office-app--docs, .office-app--sheets, .office-app--slides)
+    .office-topbar {
+    min-height: 52px;
+    padding-top: 4px;
+    padding-bottom: 2px;
+  }
+
+  .office-app .office-btn {
+    min-height: 36px;
+  }
+
+  .office-app .office-topbar__product {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .office-app {
+    --office-gap: 6px;
+  }
+
+  .office-app .office-topbar__name {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .office-app .office-topbar {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .office-app .office-topbar__product {
+    display: none;
+  }
+
+  .office-app .office-topbar__actions {
+    gap: 4px;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .office-app .office-btn,
+  .office-app .office-btn--primary {
+    padding: 0 9px;
+  }
+
+  .office-app .gdocs .gd-menubar {
+    gap: 0;
+  }
+}
+
+@media print {
+  .office-app .gd-chrome {
+    container: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .office-app .office-btn,
+  .office-app .gdocs .gd-menubar-btn::after {
+    transition: none;
+  }
+}

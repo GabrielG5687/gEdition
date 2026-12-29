@@ -1,5 +1,6 @@
 import React from 'react';
-import { FileText, Table, Presentation, PenTool, ShieldCheck, Settings, Sun, Moon, User } from 'lucide-react';
+import { FileText, Table, Presentation, PenTool, ShieldCheck, Settings, Sun, Moon, User, FolderOpen } from 'lucide-react';
+import logo from './assets/logo.png';
 
 const MODULES = [
   { id: 'docs', label: 'Documentos', icon: FileText, color: '#3F80EA', desc: 'Crie e edite documentos com total praticidade.' },
@@ -8,12 +9,12 @@ const MODULES = [
   { id: 'draw', label: 'Draw', icon: PenTool, color: '#7c3aed', desc: 'Desenhe, crie diagramas e fluxogramas facilmente.' },
 ];
 
-export default function Home({ onOpen, theme, onToggleTheme }) {
+export default function Home({ onOpen, onOpenFile, theme, onToggleTheme }) {
   return (
     <div className="home">
       <header className="home-topbar">
         <div className="home-brand">
-          <span className="office-logo">g</span>
+          <img className="home-logo" src={logo} alt="" />
           <strong>gEdition</strong>
         </div>
         <div className="home-tagline">Crie. Edite. Colabore.</div>
@@ -33,9 +34,12 @@ export default function Home({ onOpen, theme, onToggleTheme }) {
 
       <main className="home-main">
         <section className="home-hero">
-          <div className="home-mark" aria-hidden="true">g</div>
+          <img className="home-mark" src={logo} alt="" />
           <h1 className="home-title">Selecione um módulo</h1>
           <p className="home-subtitle">Escolha o aplicativo que deseja utilizar para começar a trabalhar.</p>
+          <button type="button" className="home-open" onClick={onOpenFile}>
+            <FolderOpen size={18} aria-hidden="true" /> Abrir arquivo
+          </button>
         </section>
 
         <section className="home-modules">
@@ -53,7 +57,7 @@ export default function Home({ onOpen, theme, onToggleTheme }) {
                 </div>
                 <h3 className="module-name">{m.label}</h3>
                 <p className="module-desc">{m.desc}</p>
-                <span className="module-btn">Abrir</span>
+                <span className="module-btn">Novo</span>
               </button>
             );
           })}

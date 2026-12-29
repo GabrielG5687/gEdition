@@ -1,0 +1,57 @@
+/* Biblioteca fixa: some tudo que inclui, importa, remove ou publica itens.
+   Se algo escapar, o DrawEditor devolve a biblioteca ao original. */
+.office-draw .library-menu-dropdown-container,
+.office-draw .library-menu-control-buttons,
+.office-draw .library-unit__checkbox,
+.office-draw .library-menu-items__no-items,
+.office-draw
+  .library-menu-items-container__header:not(.library-menu-items-container__header--excal),
+.office-draw
+  .library-menu-items-container__grid:has(.library-unit__adder),
+.office-draw .context-menu li[data-testid="addToLibrary"] {
+  display: none !important;
+}
+
+/* Título "Biblioteca do Excalidraw": dão lugar aos títulos por assunto */
+.office-draw .library-menu-items-container__header--excal {
+  display: none;
+}
+
+/* Nome embaixo da miniatura e assunto acima da primeira de cada grupo.
+   Os textos vêm de drawLibraryCss(). */
+.office-draw .library-menu-items-container__grid {
+  /* Alinha a linha toda com a primeira miniatura, que desce para caber o assunto */
+  align-items: end;
+  row-gap: 34px;
+  padding-bottom: 34px;
+}
+
+.office-draw .library-unit::after {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: -6px;
+  right: -6px;
+  color: var(--text-primary-color);
+  font-size: 10px;
+  line-height: 1.15;
+  text-align: center;
+  pointer-events: none;
+}
+
+.office-draw .library-unit::before {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* A classe .sidebar do menu do gEdition estreitava o painel e cortava a última coluna */
+.office-draw .excalidraw .sidebar {
+  width: 302px;
+  min-width: 302px;
+  max-width: 100%;
+}

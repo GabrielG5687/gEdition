@@ -1,0 +1,1706 @@
+/* gEdition Sheets: usa a casca do Documentos (docs.css) e acrescenta barra de
+   fórmulas, grade e abas. Menus, barras, cabeçalhos e abas seguem o tema; as
+   células ficam claras nos dois, como a folha do Documentos. */
+.gsheets {
+  --gsh-sel: #1a73e8;
+  --gsh-grid: #e1e1e1;
+  --gsh-hdr: #f8f9fa;
+  --gsh-hdr-text: #444746;
+  --gsh-hdr-line: #c4c7c5;
+  --gsh-hdr-on: #d3e3fd;
+  --gsh-hdr-on-text: #0b57d0;
+  --gsh-field: #fff;
+  --gsh-line: #dfe3e8;
+  --gsh-field-line: #8d9196;
+  --gsh-pop: #fff;
+}
+.gsheets.gdocs--dark {
+  --gsh-hdr: #2b3035;
+  --gsh-hdr-text: #dee2e6;
+  --gsh-hdr-line: #495057;
+  --gsh-hdr-on: #1e3a63;
+  --gsh-hdr-on-text: #cfe2ff;
+  --gsh-field: var(--bs-body-bg);
+  --gsh-line: var(--bs-border-color);
+  --gsh-field-line: #6c757d;
+  --gsh-pop: var(--bs-secondary-bg);
+}
+.gsh-txt-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-width: 28px;
+  padding: 0 5px !important;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  color: var(--gd-text);
+}
+.gsh-arrow {
+  font-size: 10px;
+  margin-left: 1px;
+}
+.gsh-drop {
+  width: auto !important;
+  padding: 0 3px !important;
+  gap: 1px;
+  display: inline-flex;
+  align-items: center;
+}
+.gsh-drop-label {
+  font-size: 13px;
+  font-weight: 500;
+}
+.gsh-pop-menu {
+  min-width: 200px;
+}
+.gsh-size-btn {
+  width: 34px;
+  height: 26px;
+  border: 1px solid var(--gsh-line);
+  border-radius: 4px;
+  background: var(--gsh-field);
+  color: var(--gd-text);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* Barra de fórmulas */
+.gsh-fbar {
+  display: flex;
+  align-items: flex-start;
+  margin: 0 12px;
+  border: 1px solid var(--gsh-line);
+  border-bottom: 0;
+  background: var(--gsh-field);
+  color: var(--gd-text);
+  min-height: 32px;
+}
+.gsh-namebox {
+  width: 104px;
+  height: 32px;
+  border: 0;
+  border-right: 1px solid var(--gsh-line);
+  padding: 4px 8px;
+  font-size: 14px;
+  font-family: inherit;
+  background: transparent;
+  color: inherit;
+}
+.gsh-fx {
+  color: var(--gd-muted);
+  font-style: italic;
+  line-height: 32px;
+  padding: 0 10px;
+  border-right: 1px solid var(--gsh-line);
+}
+.gsh-finput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  resize: none;
+  padding: 0 8px;
+  font-size: 14px;
+  line-height: 32px;
+  font-family: inherit;
+  background: transparent;
+  color: inherit;
+  height: 32px;
+  overflow: hidden;
+  white-space: pre;
+}
+.gsh-finput:focus {
+  padding: 6px 8px;
+  line-height: 20px;
+  height: 72px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.gsheets :is(.gsh-namebox, .gsh-finput):is(:focus, :focus-visible) {
+  outline: 2px solid var(--gd-accent);
+  outline-offset: -2px;
+}
+.gsh-link-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 8px;
+  line-height: 32px;
+  font-size: 12px;
+  color: var(--gd-accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.gsh-link-chip:hover {
+  text-decoration: underline;
+}
+
+/* A borda azul da célula já mostra o foco */
+.gsheets .gsh-editor:focus-visible {
+  outline: none;
+}
+
+/* Avisos ao abrir */
+.gsh-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400e;
+  border-bottom: 1px solid var(--gsh-line);
+}
+.gsh-notice > span {
+  flex: 1;
+}
+.gsh-notice--info {
+  background: rgba(var(--bs-primary-rgb), 0.1);
+  color: var(--gd-text);
+}
+.gdocs--dark .gsh-notice:not(.gsh-notice--info) {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+.gsh-readonly {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  font-size: 13px;
+  color: var(--gd-muted);
+}
+
+/* Grade */
+.gsh-main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  margin: 0 12px;
+}
+.gsh-body {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--gsh-line);
+  position: relative;
+  background: #fff;
+  color-scheme: light;
+  overflow: hidden;
+}
+.gsh-body.painting .gsh-view {
+  cursor: copy;
+}
+.gsh-view {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  outline: none;
+}
+.gsh-spacer {
+  position: relative;
+}
+.gsh-sticky {
+  position: sticky;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  user-select: none;
+  cursor: cell;
+}
+.gsh-pane {
+  position: absolute;
+  overflow: hidden;
+}
+.gsh-pane-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.gsh-gl {
+  position: absolute;
+  background: var(--gsh-grid);
+  pointer-events: none;
+}
+.gsh-gl.v {
+  width: 1px;
+}
+.gsh-gl.h {
+  height: 1px;
+}
+.gsh-bg,
+.gsh-bd {
+  position: absolute;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.gsh-text {
+  position: absolute;
+  display: flex;
+  overflow: hidden;
+  white-space: pre;
+  line-height: 1.25;
+  box-sizing: border-box;
+  pointer-events: none;
+  color: #000;
+}
+/* Valor que veio do arquivo e não foi recalculado; o rodapé explica em texto */
+.gsh-stale {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-top: 7px solid #b45309;
+  border-right: 7px solid transparent;
+  pointer-events: none;
+}
+.gsh-text.wrap {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.gsh-text.ha-left {
+  justify-content: flex-start;
+  text-align: left;
+}
+.gsh-text.ha-center {
+  justify-content: center;
+  text-align: center;
+}
+.gsh-text.ha-right {
+  justify-content: flex-end;
+  text-align: right;
+}
+.gsh-text.va-top {
+  align-items: flex-start;
+  padding-top: 2px;
+}
+.gsh-text.va-middle {
+  align-items: center;
+}
+.gsh-text.va-bottom {
+  align-items: flex-end;
+  padding-bottom: 2px;
+}
+.gsh-text.wrap > span {
+  width: 100%;
+}
+.gsh-text.link {
+  color: #1155cc;
+  text-decoration: underline;
+}
+.gsh-range {
+  position: absolute;
+  background: rgba(26, 115, 232, 0.1);
+  border: 1px solid var(--gsh-sel);
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.gsh-active {
+  position: absolute;
+  border: 2px solid var(--gsh-sel);
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.gsh-active.editing {
+  border-width: 2px;
+}
+.gsh-fill-handle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: var(--gsh-sel);
+  border: 1px solid #fff;
+  cursor: crosshair;
+  z-index: 2;
+  box-sizing: content-box;
+}
+.gsh-copy {
+  position: absolute;
+  border: 2px dashed var(--gsh-sel);
+  pointer-events: none;
+  box-sizing: border-box;
+  animation: gsh-ants 1s linear infinite;
+}
+@keyframes gsh-ants {
+  50% {
+    border-color: rgba(26, 115, 232, 0.4);
+  }
+}
+.gsh-fill-preview {
+  position: absolute;
+  border: 1px dashed #5f6368;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.gsh-ref {
+  position: absolute;
+  border: 2px solid;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+/* Seleção das outras pessoas, com a cor e o nome de cada uma */
+.gsh-peer {
+  position: absolute;
+  border: 2px solid var(--peer);
+  background: color-mix(in srgb, var(--peer) 8%, transparent);
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.gsh-peer span {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  max-width: 160px;
+  padding: 1px 6px;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  color: #fff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--peer);
+  border-radius: 3px 3px 3px 0;
+  /* O nome cobre a célula vizinha: some depois de um tempo e o contorno fica */
+  animation: gsh-peer-name 3s ease-in forwards;
+}
+@keyframes gsh-peer-name {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.gsh-peer.below span {
+  top: 100%;
+  bottom: auto;
+  border-radius: 0 3px 3px 3px;
+}
+.gsh-tab-peer {
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+}
+
+/* Menus suspensos e filtro, por cima das células (sempre claras) */
+.gsh-chip,
+.gsh-chips > span {
+  overflow: hidden;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #e8eaed;
+  border-radius: 999px;
+}
+.gsh-chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 10px;
+  font-size: 13px;
+}
+.gsh-chips {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.gsh-chips.va-top {
+  align-items: flex-start;
+}
+.gsh-chips.va-middle {
+  align-items: center;
+}
+.gsh-chips.wrap {
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+.gsh-chips:not(.many) > span {
+  flex: 1;
+  min-width: 0;
+}
+.gsh-chips.many > span {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+.gsh-drop-btn,
+.gsh-filter-btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #5f6368;
+  cursor: pointer;
+}
+.gsh-drop-btn:hover {
+  background: rgba(0, 0, 0, 0.12);
+}
+.gsh-filter-btn {
+  background: #fff;
+  box-shadow: 0 0 0 1px #dadce0;
+}
+.gsh-filter-btn:hover:not(:disabled) {
+  background: #e8f0fe;
+}
+.gsh-filter-btn.on,
+.gsh-filter-btn.on:hover:not(:disabled) {
+  background: #0b57d0;
+  color: #fff;
+  box-shadow: none;
+}
+.gsh-filter-btn:disabled {
+  cursor: default;
+}
+/* Valor fora da lista; o rodapé explica em texto */
+.gsh-invalid {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-top: 8px solid #d93025;
+  border-left: 8px solid transparent;
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+/* Janelas presas a uma célula */
+.gsh-float {
+  position: fixed;
+  z-index: 1080;
+  display: flex;
+  flex-direction: column;
+  width: 260px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  padding: 8px;
+  overflow: auto;
+  border: 1px solid var(--gsh-line);
+  border-radius: 8px;
+  background: var(--gsh-pop);
+  color: var(--gd-text);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
+  font-size: 13px;
+}
+.gsh-float-search {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--gsh-field-line);
+  border-radius: 6px;
+  background: var(--gsh-field);
+  color: var(--gd-text);
+  font: inherit;
+}
+/* Poucas opções: o campo só recebe o teclado */
+.gsh-float-search.quiet {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  opacity: 0;
+}
+.gsh-float-note {
+  margin: 4px 6px;
+  color: var(--gd-muted);
+  font-size: 12px;
+}
+.gsh-options {
+  margin: 0;
+  padding: 0;
+  max-height: 280px;
+  overflow: auto;
+  list-style: none;
+}
+.gsh-options li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.gsh-options li.current {
+  background: var(--gd-hover);
+}
+.gsh-options li svg {
+  flex-shrink: 0;
+}
+.gsh-float-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--gsh-line);
+}
+.gsh-float-foot .gd-btn,
+.gsh-panel .gd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.gsh-filter {
+  width: 300px;
+}
+.gsh-filter-title {
+  display: block;
+  padding: 2px 6px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gsh-filter-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.gsh-filter-sort:hover {
+  background: var(--gd-hover);
+}
+.gsh-filter .gd-field {
+  margin: 8px 0;
+}
+.gsh-filter-values {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.gsh-filter-values input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--gsh-field-line);
+  border-radius: 4px;
+  background: var(--gsh-field);
+  color: var(--gd-text);
+  font: inherit;
+}
+.gsheets :is(.gsh-float, .gsh-panel) fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.gsheets :is(.gsh-float, .gsh-panel) legend {
+  float: none;
+  width: auto;
+  margin: 0 0 4px;
+  color: var(--gd-muted);
+  font-size: 13px;
+}
+.gsh-filter-all {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.gsh-filter-all button {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--gd-accent);
+  font: inherit;
+}
+.gsh-filter-all button:hover {
+  text-decoration: underline;
+}
+.gsh-filter-list {
+  max-height: 200px;
+  overflow: auto;
+}
+.gsh-filter-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.gsh-filter-list label:hover {
+  background: var(--gd-hover);
+}
+.gsh-filter-list span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gsh-filter-list small {
+  color: var(--gd-muted);
+}
+
+/* Painel das regras de validação */
+.gsh-panel {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 320px;
+  border: 1px solid var(--gsh-line);
+  border-left: 0;
+  background: var(--gsh-pop);
+  color: var(--gd-text);
+  font-size: 13px;
+}
+.gsh-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 8px 10px 16px;
+  border-bottom: 1px solid var(--gsh-line);
+}
+.gsh-panel h2 {
+  margin: 0;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
+.gsh-panel-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.gsh-panel-body {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
+}
+.gsh-panel-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--gsh-line);
+}
+.gsh-range-field {
+  position: relative;
+  display: flex;
+}
+.gsh-range-field input {
+  flex: 1;
+  min-width: 0;
+  padding-right: 36px;
+}
+.gsh-range-field button {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gd-muted);
+}
+.gsh-range-field button:hover {
+  color: var(--gd-accent);
+}
+.gsh-rule-items {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.gsh-rule-items li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.gsh-rule-items li.dragging {
+  opacity: 0.5;
+}
+.gsh-rule-items input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--gsh-field-line);
+  border-radius: 4px;
+  background: var(--gsh-field);
+  color: var(--gd-text);
+  font: inherit;
+}
+.gsh-rule-grip {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--gd-muted);
+  cursor: grab;
+}
+.gsh-rule-color > button {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 0 4px;
+  border: 1px solid var(--gsh-field-line);
+  border-radius: 4px;
+  background: var(--gsh-field);
+  color: var(--gd-muted);
+}
+.gsh-rule-color > button > span {
+  width: 18px;
+  height: 18px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 50%;
+}
+.gsh-panel-more {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 12px 0 8px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--gd-accent);
+  font: inherit;
+  font-weight: 500;
+}
+.gsh-panel-more svg {
+  transition: transform 0.15s ease;
+}
+.gsh-panel-more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.gsh-panel-advanced fieldset + fieldset {
+  margin-top: 12px;
+}
+.gsh-rule-card {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--gsh-line);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.gsh-rule-card:hover {
+  background: var(--gd-hover);
+}
+.gsh-rule-card > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  color: var(--gd-muted);
+}
+
+/* Cabeçalhos */
+.gsh-hdr {
+  background: var(--gsh-hdr);
+  z-index: 3;
+}
+.gsh-ch,
+.gsh-rh {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--gsh-hdr-text);
+  box-sizing: border-box;
+  border-right: 1px solid var(--gsh-hdr-line);
+  border-bottom: 1px solid var(--gsh-hdr-line);
+  background: var(--gsh-hdr);
+}
+.gsh-ch {
+  top: 0;
+}
+.gsh-rh {
+  left: 0;
+}
+.gsh-ch.on,
+.gsh-rh.on {
+  background: var(--gsh-hdr-on);
+  color: var(--gsh-hdr-on-text);
+  font-weight: 600;
+}
+.gsh-ch.full,
+.gsh-rh.full {
+  background: #0b57d0;
+  color: #fff;
+}
+.gsh-corner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: var(--gsh-hdr);
+  border-right: 4px solid var(--gsh-hdr-line);
+  border-bottom: 4px solid var(--gsh-hdr-line);
+  box-sizing: border-box;
+  z-index: 4;
+  cursor: pointer;
+}
+.gsh-freeze {
+  position: absolute;
+  background: #9aa0a6;
+  z-index: 3;
+  pointer-events: none;
+}
+.gsh-freeze.h {
+  left: 0;
+  height: 4px;
+}
+.gsh-freeze.v {
+  top: 0;
+  width: 4px;
+}
+.gsh-resize-guide {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  background: var(--gsh-sel);
+}
+.gsh-resize-guide.v {
+  top: 0;
+  width: 2px;
+}
+.gsh-resize-guide.h {
+  left: 0;
+  height: 2px;
+}
+.gsh-resize-guide span {
+  position: absolute;
+  left: 6px;
+  top: 4px;
+  background: #202124;
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.gsh-resize-guide.h span {
+  left: 50px;
+  top: 4px;
+}
+
+/* Editor da célula */
+.gsh-editor {
+  background: #fff;
+  color: #000;
+  position: absolute;
+  z-index: 5;
+  border: 2px solid var(--gsh-sel);
+  box-sizing: border-box;
+  padding: 1px 3px;
+  resize: none;
+  outline: none;
+  overflow: hidden;
+  white-space: pre;
+  line-height: 1.3;
+  box-shadow: 0 2px 6px rgba(60, 64, 67, 0.3);
+  cursor: text;
+}
+.gsh-editor.ha-right {
+  text-align: right;
+}
+.gsh-editor.ha-center {
+  text-align: center;
+}
+.gsh-edit-tag {
+  position: absolute;
+  z-index: 5;
+  background: var(--gsh-sel);
+  color: #fff;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px 3px 0 0;
+  pointer-events: none;
+}
+.gsh-sink {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  resize: none;
+  font-size: 16px;
+}
+/* O foco da grade aparece no contorno da área */
+.gsh-body:has(.gsh-sink:focus) {
+  outline: 1px solid var(--gd-accent);
+}
+.gsh-chart-clip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+.gsh-chart-clip > * {
+  pointer-events: auto;
+}
+
+/* Abas de páginas */
+.gsh-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  background: var(--gd-bg);
+  min-height: 40px;
+}
+.gsh-tab-list {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  flex: 1;
+  min-width: 0;
+  padding: 2px;
+  scrollbar-width: thin;
+}
+.gsh-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 0 0 8px 8px;
+  font-size: 13px;
+  color: var(--gd-text);
+  white-space: nowrap;
+  user-select: none;
+}
+.gsh-tab:hover {
+  background: var(--gd-hover);
+}
+.gsh-tab.active {
+  background: var(--gsh-hdr-on);
+  color: var(--gsh-hdr-on-text);
+  font-weight: 600;
+}
+.gsh-tab-name {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 6px 12px;
+}
+.gsh-tab-more {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  margin: 0 4px 0 -8px;
+  padding: 4px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+}
+.gsh-tab-more:hover {
+  background: var(--gd-hover);
+}
+.gsheets .gsh-tab button:focus-visible {
+  outline-offset: -2px;
+}
+.gsh-tab-color {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 2px;
+}
+.gsh-tab-input {
+  font-size: 14px;
+  width: 140px;
+  margin: 2px 6px;
+  border: 1px solid var(--gsh-line);
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: var(--gsh-field);
+  color: var(--gd-text);
+}
+.gsh-summary {
+  font-size: 12px;
+  color: var(--gd-text);
+  background: var(--gsh-field);
+  border: 1px solid var(--gsh-line);
+  border-radius: 6px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.gsh-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding-left: 16px;
+}
+.gsheets .gd-menu-item:focus-visible {
+  outline-offset: -2px;
+}
+.gsheets.gdocs--dark .gd-palette-reset {
+  color: var(--gd-text);
+}
+.gsh-shortcuts {
+  max-height: 60vh;
+  overflow: auto;
+}
+.gsh-fn-search {
+  margin-bottom: 0;
+}
+.gsh-fn-list {
+  max-height: min(56vh, 520px);
+  overflow: auto;
+}
+.gsh-fn-list h3 {
+  position: sticky;
+  top: 0;
+  margin: 0;
+  padding: 8px;
+  background: var(--gd-bg);
+  color: var(--gd-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.gsh-fn-note {
+  margin: 0;
+  padding: 0 8px 4px;
+  color: var(--gd-muted);
+  font-size: 12px;
+}
+.gsh-fn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--gd-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+button.gsh-fn:hover {
+  background: var(--gd-hover);
+}
+button.gsh-fn:focus-visible {
+  outline: 2px solid var(--gd-accent);
+  outline-offset: -2px;
+}
+.gsh-fn-name {
+  color: var(--gd-muted);
+}
+.gsh-fn-name strong {
+  color: var(--gd-text);
+  font-weight: 600;
+}
+.gsh-fn-example {
+  color: var(--gd-muted);
+  font-size: 12px;
+}
+.gsh-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  margin-right: 8px;
+  vertical-align: middle;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+.gsh-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin: 6px 0;
+  cursor: pointer;
+}
+.gsh-note {
+  color: var(--gd-muted);
+  font-size: 12px;
+  margin: 6px 0 0;
+  min-height: 18px;
+}
+.gsh-note--error {
+  color: #b3261e;
+}
+.gdocs--dark .gsh-note--error {
+  color: #f2b8b5;
+}
+
+/* Impressão */
+.gsh-print {
+  display: none;
+}
+/* Gráficos */
+.gsh-chart {
+  position: absolute;
+  box-sizing: border-box;
+  z-index: 4;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(60, 64, 67, 0.22);
+  cursor: move;
+  user-select: none;
+}
+.gsh-chart.readonly {
+  cursor: default;
+}
+.gsh-chart.selected {
+  outline: 2px solid var(--gsh-sel);
+  outline-offset: 0;
+  z-index: 5;
+}
+.gsh-chart-svg,
+.gsh-chart-svg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.gsh-chart-handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  border: 2px solid var(--gsh-sel);
+  border-radius: 2px;
+  box-sizing: border-box;
+  z-index: 2;
+}
+.gsh-chart-handle.nw {
+  left: -5px;
+  top: -5px;
+}
+.gsh-chart-handle.n {
+  left: 50%;
+  top: -5px;
+  margin-left: -4px;
+}
+.gsh-chart-handle.ne {
+  right: -5px;
+  top: -5px;
+}
+.gsh-chart-handle.e {
+  right: -5px;
+  top: 50%;
+  margin-top: -4px;
+}
+.gsh-chart-handle.se {
+  right: -5px;
+  bottom: -5px;
+}
+.gsh-chart-handle.s {
+  left: 50%;
+  bottom: -5px;
+  margin-left: -4px;
+}
+.gsh-chart-handle.sw {
+  left: -5px;
+  bottom: -5px;
+}
+.gsh-chart-handle.w {
+  left: -5px;
+  top: 50%;
+  margin-top: -4px;
+}
+
+/* Diálogo de gráfico */
+.gsh-chart-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 74vh;
+  overflow-y: auto;
+  padding: 14px;
+}
+.gsh-chart-dialog > * {
+  flex-shrink: 0;
+}
+.gsh-chart-preview {
+  width: 100%;
+  border: 1px solid var(--gsh-line);
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+}
+.gsh-chart-preview svg {
+  max-height: 240px;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gsh-chart-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gsh-chart-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: 6px;
+}
+.gsh-chart-type {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 2px;
+  border: 1px solid var(--gsh-line);
+  border-radius: 6px;
+  background: var(--gsh-field);
+  color: var(--gd-text);
+  font-size: 11px;
+  cursor: pointer;
+}
+.gsh-chart-type:hover {
+  background: var(--gd-hover);
+}
+.gsh-chart-type.active {
+  border-color: var(--gsh-sel);
+  background: var(--gsh-hdr-on);
+  color: var(--gsh-hdr-on-text);
+}
+.gsh-chart-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.gsh-chart-row .gd-field {
+  flex: 1;
+  min-width: 120px;
+}
+.gsh-chart-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.gsh-chart-checks .gsh-check {
+  margin: 0;
+}
+.gsh-chart-palettes {
+  align-items: center;
+}
+.gsh-chart-label {
+  font-size: 12px;
+  color: var(--gd-muted);
+}
+.gsh-chart-pal {
+  display: flex;
+  border: 1px solid var(--gsh-line);
+  border-radius: 5px;
+  overflow: hidden;
+  padding: 0;
+  background: #fff;
+  cursor: pointer;
+}
+.gsh-chart-pal.active {
+  border: 2px solid var(--gsh-sel);
+}
+.gsh-chart-pal span {
+  width: 16px;
+  height: 20px;
+  display: block;
+}
+.gsh-chart-series {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 140px;
+  overflow-y: auto;
+  border: 1px solid var(--gsh-line);
+  border-radius: 6px;
+  padding: 8px;
+}
+.gsh-chart-series-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.gsh-chart-series-row input[type="color"] {
+  width: 28px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--gsh-line);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.gsh-chart-series-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gsh-chart-series-row select {
+  font-size: 12px;
+  padding: 2px 4px;
+}
+
+@media print {
+  body > *:not(.gsh-print) {
+    display: none !important;
+  }
+  .gsh-print {
+    display: block !important;
+    visibility: visible !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .gsh-print * {
+    visibility: visible !important;
+  }
+  .gsh-print table {
+    border-collapse: collapse;
+    table-layout: fixed;
+    font: 10pt Arial, sans-serif;
+  }
+  .gsh-print td {
+    border: 1px solid #ddd;
+    padding: 2px 4px;
+    overflow: hidden;
+  }
+}
+
+/* Notas e comentários: o canto da célula. A forma também muda, não só a cor */
+.gsh-mark {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-top: 9px solid #e37400;
+  border-left: 9px solid transparent;
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+.gsh-mark.note {
+  border-top-width: 6px;
+  border-top-color: #3c4043;
+  border-left-width: 6px;
+}
+.gsh-mark-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 4px 8px;
+  color: var(--gd-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.gsh-note {
+  width: 300px;
+}
+.gsh-note textarea {
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 10px;
+  border: 1px solid var(--gsh-field-line);
+  border-radius: 6px;
+  background: var(--gsh-field);
+  color: var(--gd-text);
+  font: inherit;
+  resize: vertical;
+}
+.gsh-foot-group {
+  display: flex;
+  gap: 6px;
+}
+.gsh-float.gsh-comments {
+  width: 320px;
+  overflow: visible;
+}
+.gsh-comments-list {
+  max-height: min(420px, calc(100vh - 80px));
+  /* Cabe o menu "Mais opções" de um comentário curto */
+  min-height: 120px;
+  overflow: auto;
+}
+/* No Documentos o cartão flutua na margem; aqui ele preenche a janela */
+.gsh-comments .gd-comment-card,
+.gsh-comments .gd-comment-card.active {
+  position: static;
+  padding: 4px;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+.gsh-comments .gd-comment-card + .gd-comment-card {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--gsh-line);
+  border-radius: 0;
+}
+.gsh-float.gsh-hover {
+  width: 260px;
+  max-height: 260px;
+  padding: 6px;
+}
+.gsh-hover-item {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.gsh-hover-item:hover {
+  background: var(--gd-hover);
+}
+.gsh-hover-item span {
+  display: block;
+}
+.gsh-hover-item small {
+  color: var(--gd-muted);
+}
+.gsh-main .gd-history {
+  border: 1px solid var(--gsh-line);
+  border-left: 0;
+  background: var(--gsh-pop);
+  color: var(--gd-text);
+}
+
+/* Tabelas pré-criadas */
+.gsh-tables-hint {
+  margin: 0 0 12px;
+  color: var(--gd-muted);
+}
+.gsh-table-card:hover {
+  border-color: var(--gd-accent);
+}
+.gsh-table-about {
+  display: block;
+  margin: 2px 0 8px;
+  color: var(--gd-muted);
+}
+.gsh-table-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.gsh-table-columns span {
+  padding: 1px 6px;
+  border: 1px solid var(--gsh-line);
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+/* Ícones inteligentes. Na grade as cores são fixas: a célula é clara nos dois temas */
+.gsh-chips.smart.ha-center {
+  justify-content: center;
+}
+.gsh-chips.smart.ha-right {
+  justify-content: flex-end;
+}
+.gsh-smart {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: #e8eaed;
+  color: #1f1f1f;
+  font: inherit;
+  line-height: 1.35;
+  text-decoration: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.gsh-smart:hover {
+  background: #d3e3fd;
+}
+.gsh-smart svg {
+  flex-shrink: 0;
+}
+.gsh-smart > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gsh-smart.stars {
+  gap: 0;
+  overflow: hidden;
+  background: none;
+}
+.gsh-smart.stars svg {
+  color: #80868b;
+}
+.gsh-smart.stars svg.on {
+  color: #b06000;
+  fill: #f9ab00;
+}
+.gsh-chip-options li {
+  justify-content: flex-start;
+}
+.gsh-float.gsh-chip-picker {
+  width: 320px;
+}
+.gsh-float.gsh-chip-card {
+  width: 300px;
+}
+.gsh-chip-face {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--gd-hover);
+}
+.gsh-chip-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gsh-chip-about {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gsh-chip-about :is(strong, small) {
+  display: block;
+}
+.gsh-chip-about strong {
+  font-weight: 500;
+}
+.gsh-chip-about small {
+  color: var(--gd-muted);
+  font-size: 12px;
+}
+.gsh-chip-hint {
+  margin-top: 8px;
+}
+.gsh-chip-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px;
+}
+.gsh-chip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px;
+}
+.gsh-chip-actions .gd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+.gsh-stars {
+  display: flex;
+  justify-content: center;
+}
+.gsh-stars button {
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--gd-muted);
+}
+.gsh-stars button:not(:disabled):hover {
+  background: var(--gd-hover);
+}
+.gsh-stars svg.on {
+  color: #f9ab00;
+  fill: #f9ab00;
+}
+.gsh-chip-body:focus {
+  outline: none;
+}
+
+/* Mais linhas e colunas, depois da última */
+.gsh-add-rows {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  /* As células são claras nos dois temas */
+  color: #444746;
+}
+.gsh-add-rows .gd-btn {
+  border-color: #747775;
+  background: #fff;
+  color: #0b57d0;
+}
+.gsh-add-rows .gsh-add-lines input {
+  border-color: #8d9196;
+  background: #fff;
+}
+.gsh-add-lines {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.gsh-add-lines .gd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.gsh-add-lines input {
+  width: 76px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--gsh-field-line);
+  border-radius: 6px;
+  background: var(--gsh-field);
+  color: inherit;
+  text-align: right;
+}
+.gsh-float.gsh-add-pop {
+  width: auto;
+}
+.gsh-add-cols {
+  position: absolute;
+  top: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: var(--gsh-hdr);
+  color: var(--gsh-hdr-text);
+}
+.gsh-add-cols:hover {
+  background: var(--gsh-hdr-on);
+  color: var(--gsh-hdr-on-text);
+}

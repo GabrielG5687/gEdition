@@ -1,24 +1,47 @@
-const { contextBridge } = require('electron');
+'use strict';
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
-const fs = require('fs');
-const { ipcRenderer } = require('electron');
-function argValue(prefix) {
-  const arg = (process.argv || []).find((a) => typeof a === 'string' && a.startsWith(prefix));
-  return arg ? arg.slice(prefix.length) : null;
+function readStartup() {
+  const prefix = '--ge-startup=';
+  const arg = process.argv.find((a) => a.startsWith(prefix));
+  try { return JSON.parse(decodeURIComponent(arg.slice(prefix.length))); } catch { return {}; }
 }
+const invoke = (channel) => (...args) => ipcRenderer.invoke(channel, ...args);
+
+let ask = null;
+ipcRenderer.on('ge:close-request', async () => {
+  let ok = true;
+  // Se a pergunta falhar, a janela fica aberta: melhor do que perder o trabalho
+  try { ok = ask ? await ask() : true; } catch { ok = false; }
+  if (ok) ipcRenderer.send('ge:close');
+});
+
 contextBridge.exposeInMainWorld('gedition', {
-  platform: process.platform,
-  initialModule: argValue('--module='),
-  initialFile: argValue('--file='),
-  readFile: (p) => {
-    const buf = fs.readFileSync(p);
-    return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+  startup: readStartup(),
+  readFile: invoke('ge:read'),
+  saveFile: invoke('ge:save'),
+  renameFile: invoke('ge:rename'),
+  chooseOpen: invoke('ge:choose-open'),
+  chooseSave: invoke('ge:choose-save'),
+  claimFile: invoke('ge:claim'),
+  claimUntitled: invoke('ge:claim-untitled'),
+  openWindow: invoke('ge:open-window'),
+  listCurrencies: invoke('ge:currencies'),
+  setWindowModule: (module) => ipcRenderer.send('ge:module', module),
+  showInFolder: (file) => ipcRenderer.send('ge:show-in-folder', file),
+  closeWindow: () => ipcRenderer.send('ge:close'),
+  droppedPath: (file) => {
+    const path = webUtils.getPathForFile(file);
+    ipcRenderer.send('ge:grant', path);
+    return path;
   },
-  writeFile: (p, data) => {
-    if (typeof data === 'string') fs.writeFileSync(p, data, 'utf8');
-    else fs.writeFileSync(p, Buffer.from(data));
-    return true;
+  guardClose: (fn) => {
+    ask = fn;
+    ipcRenderer.send('ge:guard', true);
+    return () => {
+      if (ask !== fn) return;
+      ask = null;
+      ipcRenderer.send('ge:guard', false);
+    };
   },
-  showSaveDialog: (opts) => ipcRenderer.invoke('save-dialog', opts),
-  showOpenDialog: (opts) => ipcRenderer.invoke('open-dialog', opts),
 });

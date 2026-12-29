@@ -1,0 +1,494 @@
+/* gEdition — moldura comum dos editores */
+
+html:has(.office-app),
+html:has(.office-app) body {
+  height: 100%;
+  overflow: hidden;
+}
+
+.main:has(.office-app) {
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* O editor ocupa exatamente o .content: assim o foco do canvas
+   nunca rola a página e esconde a barra superior. */
+.main:has(.office-app) .content {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.office-app {
+  --office-bg: var(--bs-body-bg);
+  --office-surface: var(--bs-secondary-bg);
+  --office-border: var(--bs-border-color);
+  --office-text: var(--bs-body-color);
+  --office-strong: var(--bs-emphasis-color);
+  --office-muted: var(--bs-secondary-color);
+  --office-accent: var(--bs-primary);
+  --office-kind: var(--bs-primary);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--office-bg);
+  color: var(--office-text);
+  overflow: hidden;
+}
+
+.office-app--draw {
+  --office-kind: #7c3aed;
+}
+
+[data-bs-theme="dark"] .office-app--draw {
+  --office-kind: #a78bfa;
+}
+
+.office-app--docs {
+  --office-kind: #2563eb;
+}
+
+[data-bs-theme="dark"] .office-app--docs {
+  --office-kind: #93c5fd;
+}
+
+.office-app--sheets {
+  --office-kind: #15803d;
+}
+
+[data-bs-theme="dark"] .office-app--sheets {
+  --office-kind: #86efac;
+}
+
+.office-app--slides {
+  --office-kind: #c2410c;
+}
+
+[data-bs-theme="dark"] .office-app--slides {
+  --office-kind: #fdba74;
+}
+
+/* Documentos, Planilhas e Apresentação: título, menus e barra de ferramentas formam um só bloco */
+.office-app:is(.office-app--docs, .office-app--sheets, .office-app--slides) {
+  --office-chrome: #f9fbfd;
+}
+
+[data-bs-theme="dark"]
+  .office-app:is(.office-app--docs, .office-app--sheets, .office-app--slides) {
+  --office-chrome: var(--bs-body-bg);
+}
+
+.office-app:is(.office-app--docs, .office-app--sheets, .office-app--slides)
+  .office-topbar {
+  min-height: 52px;
+  padding-bottom: 2px;
+  background: var(--office-chrome);
+  border-bottom: 0;
+}
+
+.office-app :is(button, a, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--office-accent);
+  outline-offset: 2px;
+}
+
+/* Barra superior */
+.office-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 16px;
+  background: var(--office-surface);
+  border-bottom: 1px solid var(--office-border);
+  flex: 0 0 auto;
+}
+
+.office-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--office-text);
+}
+
+.office-icon-btn:hover {
+  background: var(--bs-tertiary-bg);
+  color: var(--office-strong);
+}
+
+.office-topbar__product {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--office-kind);
+  background: color-mix(in srgb, var(--office-kind) 14%, transparent);
+  flex: 0 0 auto;
+}
+
+.office-topbar__title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.office-topbar__name {
+  max-width: 480px;
+  min-width: 120px;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--office-strong);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.office-topbar__name:hover:not(:disabled),
+.office-topbar__name:focus {
+  border-color: var(--office-border);
+  background: var(--office-bg);
+}
+
+.office-topbar__name:disabled {
+  color: var(--office-strong);
+  opacity: 1;
+}
+
+.office-topbar__product-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--office-muted);
+}
+
+/* Indicador de salvamento: sempre com texto, não só cor */
+.office-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--office-muted);
+  white-space: nowrap;
+}
+
+.office-status--conflict,
+.office-status--error {
+  color: #b45309;
+}
+
+.office-status--offline {
+  color: #b45309;
+}
+
+[data-bs-theme="dark"] .office-status--conflict,
+[data-bs-theme="dark"] .office-status--error,
+[data-bs-theme="dark"] .office-status--offline {
+  color: #fbbf24;
+}
+
+.office-spin {
+  animation: office-spin 1s linear infinite;
+}
+
+@keyframes office-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.office-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.office-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--office-border);
+  border-radius: 8px;
+  background: var(--office-surface);
+  color: var(--office-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.office-btn:hover:not(:disabled) {
+  background: var(--bs-tertiary-bg);
+  color: var(--office-strong);
+}
+
+.office-btn:disabled {
+  opacity: 0.65;
+}
+
+.office-btn--primary {
+  border-color: var(--office-accent);
+  background: var(--office-accent);
+  color: #fff;
+}
+
+.office-btn--primary:hover:not(:disabled) {
+  background: var(--office-accent);
+  color: #fff;
+  filter: brightness(0.95);
+}
+
+/* A animação global dos menus troca o transform que os posiciona: cobriam o botão */
+.office-topbar .dropdown .dropdown-menu.show {
+  animation: none;
+}
+
+/* Botão com seta: a ação mais usada e, ao lado, as outras */
+.office-split {
+  display: flex;
+}
+.office-btn--strong,
+.office-btn--strong:hover:not(:disabled) {
+  border-color: var(--office-strong);
+  background: var(--office-strong);
+  color: var(--office-surface);
+}
+.office-btn--strong:hover:not(:disabled) {
+  filter: opacity(0.88);
+}
+.office-split > .office-btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.office-split > .office-btn.dropdown-toggle {
+  padding: 0 9px;
+  border-left-color: var(--office-surface);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.office-btn.dropdown-toggle::after {
+  margin-left: 2px;
+}
+
+/* Avisos (conflito e cópia local) */
+.office-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--office-border);
+  flex: 0 0 auto;
+}
+
+.office-banner--warning {
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400e;
+}
+
+.office-banner--info {
+  background: rgba(var(--bs-primary-rgb), 0.1);
+  color: var(--office-strong);
+}
+
+[data-bs-theme="dark"] .office-banner--warning {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+
+.office-banner__text {
+  flex: 1 1 320px;
+}
+
+.office-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Área do editor */
+.office-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.office-draw,
+.office-docs {
+  position: absolute;
+  inset: 0;
+}
+
+.office-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  font-size: 13px;
+  color: var(--office-muted);
+}
+
+.office-empty {
+  margin: auto;
+  max-width: 440px;
+  padding: 32px 24px;
+  text-align: center;
+  color: var(--office-text);
+}
+
+.office-empty svg {
+  color: #b45309;
+}
+
+[data-bs-theme="dark"] .office-empty svg {
+  color: #fbbf24;
+}
+
+.office-empty__title {
+  margin: 12px 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--office-strong);
+}
+
+.office-empty__text {
+  font-size: 13px;
+  color: var(--office-muted);
+}
+
+.office-empty__actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.office-empty__actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 991.98px) {
+  .office-btn__label,
+  .office-topbar__product-name {
+    display: none;
+  }
+
+  .office-topbar {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .office-topbar__name {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .office-status {
+    display: none;
+  }
+
+  /* Falta espaço para o nome; no celular o histórico fica no painel de detalhes do Drive */
+  .office-btn--history {
+    display: none;
+  }
+}
+
+/* Esboço de carregamento do Documentos: mesma forma da tela final */
+.office-skeleton {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--office-chrome, var(--office-bg));
+}
+
+.office-skeleton__menus {
+  display: flex;
+  gap: 14px;
+  padding: 6px 20px 4px;
+}
+
+.office-skeleton span,
+.office-skeleton__toolbar {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--bs-tertiary-bg) 0%,
+    var(--bs-secondary-bg) 50%,
+    var(--bs-tertiary-bg) 100%
+  );
+  background-size: 200% 100%;
+  animation: office-shimmer 1.2s ease-in-out infinite;
+}
+
+.office-skeleton__toolbar {
+  height: 40px;
+  margin: 6px 12px 8px;
+  border-radius: 24px;
+}
+
+.office-skeleton__canvas {
+  flex: 1 1 auto;
+  padding: 20px 24px;
+  border-top: 1px solid var(--office-border);
+  overflow: hidden;
+}
+
+.office-skeleton__page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(794px, 100%);
+  height: 100%;
+  margin: 0 auto;
+  padding: 72px 72px;
+  background: #fff;
+  border: 1px solid #dadce0;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.12);
+}
+
+.office-skeleton__page span {
+  background: linear-gradient(90deg, #eef0f3 0%, #f7f8fa 50%, #eef0f3 100%);
+  background-size: 200% 100%;
+}
+
+[data-bs-theme="dark"] .office-skeleton__page {
+  border-color: transparent;
+}
+
+@keyframes office-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .office-skeleton span,
+  .office-skeleton__toolbar {
+    animation: none;
+  }
+}

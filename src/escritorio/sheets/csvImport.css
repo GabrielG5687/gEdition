@@ -1,0 +1,40 @@
+/* Prévia do CSV: usa os tokens do Bootstrap, claro e escuro */
+.csv-import__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+.csv-import__options .form-label {
+  margin-bottom: 4px;
+}
+.csv-import__table {
+  max-height: 45vh;
+  overflow: auto;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+.csv-import__table:focus-visible {
+  outline: 2px solid var(--bs-primary);
+}
+.csv-import__table thead > tr > * {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bs-tertiary-bg);
+}
+.csv-import__table thead .form-select {
+  min-width: 130px;
+}
+.csv-import__table tbody th {
+  color: var(--bs-secondary-color);
+  font-weight: 400;
+  text-align: right;
+}
+.csv-import__table tbody td {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
