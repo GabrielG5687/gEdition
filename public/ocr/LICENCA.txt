@@ -1,0 +1,8 @@
+﻿Modelos de reconhecimento de texto (OCR) do gQuadro
+Origem: PaddleOCR, PaddlePaddle. Licença Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+det.onnx     https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx
+             revisão e6f4fa85f00e168c862bc462aebca69eef9b3d3d
+rec.onnx     https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx
+             revisão 89d3a50e2c27e2e7cceeab0e944c25c807d5db4f
+letras.json  lista character_dict do inference.yml da mesma revisão de rec.onnx

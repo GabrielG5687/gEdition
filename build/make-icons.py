@@ -49,8 +49,17 @@ def draw():
     return Image.alpha_composite(img, pen.rotate(-45, resample=Image.BICUBIC, center=(512, 512)))
 
 
+def quadro():
+    img, d = base("#be185d")
+    d.rounded_rectangle((230, 230, 490, 490), 40, fill=W)
+    d.ellipse((534, 230, 794, 490), fill=W)
+    d.polygon(((360, 534), (500, 794), (220, 794)), fill=W)
+    d.rounded_rectangle((559, 559, 769, 769), 30, outline=W, width=50)
+    return img
+
+
 SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
-for make in (docs, sheets, slides, draw):
+for make in (docs, sheets, slides, draw, quadro):
     big = make()
     images = [big.resize((n, n), Image.LANCZOS) for n in SIZES]
     images[-1].save(OUT / f"{make.__name__}.ico", sizes=[(n, n) for n in SIZES], append_images=images[:-1])

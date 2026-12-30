@@ -64,7 +64,7 @@ async function findDrafts(id) {
  * Um documento aberto a partir de um arquivo do computador.
  * source: {
  *   id        lugar da cópia local ("novo:docs:1") ou o caminho do arquivo
- *   kind      "docs" | "sheets" | "slides" | "draw"
+ *   kind      "docs" | "sheets" | "slides" | "draw" | "quadro"
  *   path      arquivo a abrir; null num documento novo
  *   name      nome sugerido para um documento novo, com extensão
  *   content   conteúdo já pronto (importação de CSV)

@@ -12,10 +12,10 @@ import {
   officeStatusLabel,
 } from "./officeFormats.logic.js";
 
-test("Desenho, Documento, Planilha e Apresentação têm editor", () => {
+test("Desenho, Documento, Planilha, Apresentação e Quadro têm editor", () => {
   assert.deepEqual(
     ENABLED_OFFICE_KINDS.map((config) => config.kind),
-    ["draw", "docs", "sheets", "slides"]
+    ["draw", "docs", "sheets", "slides", "quadro"]
   );
 });
 
@@ -141,6 +141,7 @@ test("cada arquivo abre no programa dele", () => {
     "Aula.pptx": "slides",
     "aula.odp": "slides",
     "fluxo.excalidraw": "draw",
+    "Ideias.GQUADRO": "quadro",
     "foto.png": null,
     semExtensao: null,
   };

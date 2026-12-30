@@ -7,6 +7,7 @@ const MODULES = {
   sheets: { name: 'gEdition Sheets', extensions: ['xlsx', 'xlsm', 'xls', 'ods', 'csv', 'tsv', 'msheet'] },
   slides: { name: 'gEdition Slides', extensions: ['pptx', 'odp', 'mslide'] },
   draw: { name: 'gEdition Draw', extensions: ['excalidraw'] },
+  quadro: { name: 'gEdition Quadro', extensions: ['gquadro'] },
 };
 const isModule = (id) => typeof id === 'string' && Object.hasOwn(MODULES, id);
 

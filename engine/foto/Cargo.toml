@@ -1,0 +1,29 @@
+# Ponte entre o gQuadro e o motor do PhotoCraft (MIT OR Apache-2.0), compilada para WebAssembly.
+[package]
+name = "gquadro-foto"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+photocraft-engine = { git = "https://github.com/gcockroft/gphotocraft", rev = "41e9c742dc51e8eb0f8440fd7e0615965b06797a" }
+photocraft-io = { git = "https://github.com/gcockroft/gphotocraft", rev = "41e9c742dc51e8eb0f8440fd7e0615965b06797a" }
+photocraft-algo = { git = "https://github.com/gcockroft/gphotocraft", rev = "41e9c742dc51e8eb0f8440fd7e0615965b06797a" }
+photocraft-codecs = { git = "https://github.com/gcockroft/gphotocraft", rev = "41e9c742dc51e8eb0f8440fd7e0615965b06797a" }
+photocraft-color = { git = "https://github.com/gcockroft/gphotocraft", rev = "41e9c742dc51e8eb0f8440fd7e0615965b06797a" }
+photocraft-compose = { git = "https://github.com/gcockroft/gphotocraft", rev = "41e9c742dc51e8eb0f8440fd7e0615965b06797a" }
+photocraft-doc = { git = "https://github.com/gcockroft/gphotocraft", rev = "41e9c742dc51e8eb0f8440fd7e0615965b06797a" }
+photocraft-format = { git = "https://github.com/gcockroft/gphotocraft", rev = "41e9c742dc51e8eb0f8440fd7e0615965b06797a" }
+photocraft-geom = { git = "https://github.com/gcockroft/gphotocraft", rev = "41e9c742dc51e8eb0f8440fd7e0615965b06797a" }
+photocraft-raster = { git = "https://github.com/gcockroft/gphotocraft", rev = "41e9c742dc51e8eb0f8440fd7e0615965b06797a" }
+photocraft-text = { git = "https://github.com/gcockroft/gphotocraft", rev = "41e9c742dc51e8eb0f8440fd7e0615965b06797a" }
+serde_json = "1"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+opt-level = 3
+strip = true

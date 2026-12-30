@@ -12,6 +12,7 @@ import {
   Play,
   Presentation,
   Save,
+  Shapes,
   Table,
 } from "lucide-react";
 import { officeDisplayName, officeStatusLabel } from "./officeFormats.logic.js";
@@ -29,6 +30,7 @@ const PRODUCT_ICON = {
   docs: FileText,
   sheets: Table,
   slides: Presentation,
+  quadro: Shapes,
 };
 
 function MenuItems({ items }) {

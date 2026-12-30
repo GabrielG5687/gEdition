@@ -71,6 +71,14 @@ html:has(.office-app) body {
   --office-kind: #fdba74;
 }
 
+.office-app--quadro {
+  --office-kind: #be185d;
+}
+
+[data-bs-theme="dark"] .office-app--quadro {
+  --office-kind: #f9a8d4;
+}
+
 /* Documentos, Planilhas e Apresentação: título, menus e barra de ferramentas formam um só bloco */
 .office-app:is(.office-app--docs, .office-app--sheets, .office-app--slides) {
   --office-chrome: #f9fbfd;

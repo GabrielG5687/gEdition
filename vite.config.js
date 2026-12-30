@@ -33,5 +33,7 @@ function drawFonts() {
 export default defineConfig({
   plugins: [react(), drawFonts()],
   base: './',
+  // Já vem pronto num arquivo só; reempacotar em desenvolvimento quebra o caminho do .wasm
+  optimizeDeps: { exclude: ['onnxruntime-web'] },
   server: { port: 5173, open: true },
 });

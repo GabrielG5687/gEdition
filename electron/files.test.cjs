@@ -71,6 +71,7 @@ test('argumentos do Windows viram o que cada janela abre', () => {
     { module: 'docs', file: at('c.docx') },
   ]);
   assert.deepEqual(readArgs(['--module=docs', 'sumiu.docx'], options), [{ module: 'docs', file: null }]);
+  assert.equal(moduleForFile('Ideias.gquadro'), 'quadro');
   assert.equal(moduleForFile('FOTO.PNG'), null);
 });
 

@@ -73,6 +73,16 @@ export const OFFICE_KINDS = Object.freeze({
     // Fotos deixam o arquivo grande: na cópia local elas ficam separadas do conteúdo
     separateMedia: true,
   }),
+  quadro: Object.freeze({
+    kind: "quadro",
+    label: "Quadro",
+    product: "gQuadro",
+    extension: "gquadro",
+    mimeType: "application/vnd.gedition.board+json",
+    defaultName: "Quadro sem título",
+    enabled: true,
+    separateMedia: true,
+  }),
 });
 
 /** Tipos que já têm editor (aparecem no menu Novo). */
@@ -182,9 +192,10 @@ export const CONVERTED_EXTENSIONS = Object.freeze({
   sheets: ["csv", "tsv", "xls", "xlsm", "ods"],
   slides: ["odp", "mslide"],
   draw: [],
+  quadro: [],
 });
 
-/** Programa que abre o arquivo: "docs", "sheets", "slides", "draw" ou null. */
+/** Programa que abre o arquivo: "docs", "sheets", "slides", "draw", "quadro" ou null. */
 export function moduleForName(name) {
   const native = officeKindForItem({ type: "file", name });
   if (native) return native.kind;

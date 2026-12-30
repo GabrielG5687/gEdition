@@ -54,10 +54,11 @@ html, body, #root { height: 100%; margin: 0; font-family: 'Segoe UI', system-ui,
 .home-title { margin: 0 0 8px; font-size: 30px; font-weight: 700; color: var(--text); }
 .home-subtitle { margin: 0; color: var(--muted); font-size: 15px; }
 .home-modules {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
-  width: 100%; max-width: 1080px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px;
+  width: 100%; max-width: 1240px;
 }
-@media (max-width: 960px) { .home-modules { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1100px) { .home-modules { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) { .home-modules { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .home-modules { grid-template-columns: 1fr; } }
 .module-card {
   display: flex; flex-direction: column; align-items: flex-start; gap: 12px;

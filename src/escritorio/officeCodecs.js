@@ -1,6 +1,6 @@
 /**
  * Leitura e gravação do conteúdo de cada formato do gEdition.
- * Formatos próprios (.excalidraw, .mdoc) são JSON; o .docx é convertido
+ * Formatos próprios (.excalidraw, .mdoc, .gquadro) são JSON; o .docx é convertido
  * para o formato do editor ao abrir e de volta para Word ao salvar.
  * O .xlsx das planilhas e o .pptx das apresentações passam pelo mesmo caminho. O que lê e
  * grava cada formato só carrega quando um arquivo desses é aberto.
@@ -81,6 +81,11 @@ export async function inspectOfficeContent(config, content) {
   if (config?.kind === "slides") {
     const { openSlides } = await import("./slides/slidesDocument.logic.js");
     const { readOnly, notices } = openSlides(content);
+    return { readOnly, notices };
+  }
+  if (config?.kind === "quadro") {
+    const { openQuadro } = await import("./quadro/quadroDocument.logic.js");
+    const { readOnly, notices } = openQuadro(content);
     return { readOnly, notices };
   }
   if (config?.kind !== "sheets") return { readOnly: false, notices: [] };

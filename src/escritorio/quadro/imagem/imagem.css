@@ -1,0 +1,306 @@
+/* Edição dos textos de uma imagem: três áreas por cima do quadro. */
+.gq--image > .gq-side,
+.gq--image > .gq-stage {
+  visibility: hidden;
+}
+.gqi {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  gap: var(--office-gap);
+  padding: 0 var(--office-gap) var(--office-gap);
+}
+.gqi-panel {
+  flex: 0 0 264px;
+  min-width: 0;
+  padding: 12px;
+  overflow-y: auto;
+  border: 1px solid var(--office-line);
+  border-radius: 20px;
+  background: var(--office-card);
+}
+.gqi-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  margin-top: 14px;
+}
+.gqi-panel h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.gqi-panel h2 small,
+.gqi-row small {
+  color: var(--office-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.gqi-panel h3 {
+  margin: 16px 0 6px;
+  color: var(--office-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.gqi-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+h3 ~ .gqi-actions {
+  margin-top: 18px;
+}
+.gqi-actions--row {
+  flex-direction: row;
+}
+.gqi-actions--row > * {
+  flex: 1;
+}
+.gq .gqi-btn,
+.gq .gq-pop > .gqi-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--office-line);
+  border-radius: 10px;
+  background: var(--office-control);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.gq .gqi-btn:hover:not(:disabled) {
+  background: var(--office-tools);
+}
+.gq .gqi-btn--main,
+.gq .gqi-btn--main:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--office-solid);
+  color: #fff;
+}
+.gq .gqi-btn--danger {
+  color: #dc2626;
+}
+.gqi-hint {
+  margin: 8px 0 0;
+  color: var(--office-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.gqi .low {
+  color: #b45309;
+}
+[data-bs-theme="dark"] .gqi .low {
+  color: #fbbf24;
+}
+.gqi-list,
+.gqi-history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gqi-list li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.gq .gqi-row,
+.gq .gqi-history button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  text-align: left;
+}
+.gqi-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gq .gqi-row:hover,
+.gq .gqi-history button:hover {
+  background: var(--office-tools);
+}
+.gq .gqi-row.active,
+.gq .gqi-history button.active {
+  background: color-mix(in srgb, var(--office-kind) 14%, transparent);
+}
+.gqi-row--gone span {
+  text-decoration: line-through;
+}
+.gq .gqi-history button {
+  padding-block: 5px;
+  font-size: 12px;
+}
+.gq .gqi-history button[data-later="true"] {
+  opacity: 0.5;
+}
+.gqi-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--office-line);
+  border-radius: 20px;
+  outline: none;
+  background: var(--office-tools);
+  touch-action: none;
+  user-select: none;
+}
+.gqi-box {
+  fill: transparent;
+  stroke: var(--office-kind);
+  stroke-opacity: 0.55;
+  cursor: move;
+}
+.gqi-box:hover {
+  fill: color-mix(in srgb, var(--office-kind) 10%, transparent);
+  stroke-opacity: 1;
+}
+.gqi-box.low {
+  stroke: #d97706;
+}
+.gqi-box.active {
+  stroke: var(--office-kind);
+  stroke-opacity: 1;
+}
+.gqi-field {
+  user-select: text;
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  outline: none;
+  background: none;
+  resize: none;
+  transform-origin: 0 0;
+}
+.gqi-status {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 32px);
+  padding: 9px 16px;
+  border: 1px solid var(--office-line);
+  border-radius: 999px;
+  background: var(--office-card);
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+.gqi-status--board {
+  top: 72px;
+  z-index: 4;
+}
+.gqi-status--error {
+  flex-direction: column;
+  border-radius: 14px;
+}
+.gqi-spin {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--office-line);
+  border-top-color: var(--office-kind);
+  border-radius: 50%;
+  animation: gqi-spin 0.8s linear infinite;
+}
+@keyframes gqi-spin {
+  to { transform: rotate(1turn); }
+}
+.gqi-text {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--office-line);
+  border-radius: 10px;
+  background: var(--office-control);
+  color: inherit;
+  resize: vertical;
+}
+.gqi .gqi-font {
+  width: 100%;
+}
+.gqi-tools,
+.gqi-colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.gqi-tools {
+  margin: 8px 0;
+}
+.gqi-colors input {
+  width: 40px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid var(--office-line);
+  border-radius: 8px;
+  background: var(--office-control);
+}
+.gqi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.gqi-number span {
+  display: block;
+  color: var(--office-muted);
+  font-size: 11.5px;
+}
+.gqi-number input {
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--office-line);
+  border-radius: 8px;
+  background: var(--office-control);
+  color: inherit;
+}
+.gqi-export {
+  width: 218px;
+}
+.gqi-actions--row .gq-pop__box {
+  left: 0;
+  transform: none;
+}
+.gqi-actions--row .gq-pop:has(.gq-pop__box) {
+  z-index: 2;
+}
+.gqi-export .gqi-btn {
+  margin-top: 12px;
+}
+@media (max-width: 1000px) {
+  .gqi {
+    flex-wrap: wrap;
+    overflow-y: auto;
+  }
+  .gqi-stage {
+    flex: 1 0 100%;
+    order: -1;
+    height: 60%;
+  }
+  .gqi-panel {
+    flex: 1 1 240px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gqi-spin {
+    animation-duration: 3s;
+  }
+}

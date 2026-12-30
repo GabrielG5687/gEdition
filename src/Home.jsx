@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, Table, Presentation, PenTool, ShieldCheck, Settings, Sun, Moon, User, FolderOpen } from 'lucide-react';
+import { FileText, Table, Presentation, PenTool, Shapes, ShieldCheck, Settings, Sun, Moon, User, FolderOpen } from 'lucide-react';
 import logo from './assets/logo.png';
 
 const MODULES = [
@@ -7,6 +7,7 @@ const MODULES = [
   { id: 'sheets', label: 'Planilhas', icon: Table, color: '#15803d', desc: 'Organize seus dados com poder e flexibilidade.' },
   { id: 'slides', label: 'Apresentações', icon: Presentation, color: '#b45309', desc: 'Crie apresentações incríveis em poucos cliques.' },
   { id: 'draw', label: 'Draw', icon: PenTool, color: '#7c3aed', desc: 'Desenhe, crie diagramas e fluxogramas facilmente.' },
+  { id: 'quadro', label: 'gQuadro', icon: Shapes, color: '#be185d', desc: 'Monte quadros com notas, formas, imagens e modelos.' },
 ];
 
 export default function Home({ onOpen, onOpenFile, theme, onToggleTheme }) {

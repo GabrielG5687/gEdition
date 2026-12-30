@@ -52,6 +52,10 @@
   --office-solid: #c2410c;
 }
 
+.office-app--quadro {
+  --office-solid: #be185d;
+}
+
 /* ---------- Título e ações ---------- */
 .office-app .office-topbar {
   position: relative;

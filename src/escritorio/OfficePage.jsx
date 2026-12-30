@@ -28,6 +28,7 @@ const EDITORS = {
   docs: lazy(() => import("./docs/DocsEditor.jsx")),
   sheets: lazy(() => import("./sheets/SheetsEditor.jsx")),
   slides: lazy(() => import("./slides/SlidesEditor.jsx")),
+  quadro: lazy(() => import("./quadro/QuadroEditor.jsx")),
 };
 const LossModal = lazy(() => import("./LossModal.jsx"));
 const SheetsCompareModal = lazy(() => import("./sheets/SheetsCompareModal.jsx"));

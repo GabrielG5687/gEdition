@@ -117,6 +117,10 @@
   !insertmacro geClass "Draw" "Drawing" "Desenho do gEdition Draw"
   !insertmacro geDefault "Draw" "Drawing" "excalidraw"
 
+  !insertmacro geProgram "Quadro" "Quadros brancos"
+  !insertmacro geClass "Quadro" "Board" "Quadro do gQuadro"
+  !insertmacro geDefault "Quadro" "Board" "gquadro"
+
   Pop $R0
   !insertmacro geRefresh
 !macroend
@@ -149,6 +153,9 @@
   !insertmacro geForget "Drawing" "excalidraw"
   DeleteRegKey SHELL_CONTEXT "Software\Classes\gEdition.Drawing"
   !insertmacro geUnProgram "Draw"
+  !insertmacro geForget "Board" "gquadro"
+  DeleteRegKey SHELL_CONTEXT "Software\Classes\gEdition.Board"
+  !insertmacro geUnProgram "Quadro"
   DeleteRegKey SHELL_CONTEXT "Software\gEdition\Backup"
   DeleteRegKey /ifempty SHELL_CONTEXT "Software\gEdition"
   Pop $R1

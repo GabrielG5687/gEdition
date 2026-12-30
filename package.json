@@ -1,7 +1,7 @@
 {
   "name": "gedition",
-  "version": "2.4.0",
-  "description": "gEdition - editor semelhante ao Office (Docs, Sheets, Slides, Draw)",
+  "version": "3.0.0",
+  "description": "gEdition - editor semelhante ao Office (Docs, Sheets, Slides, Draw, gQuadro)",
   "author": "gEdition",
   "private": true,
   "type": "module",
@@ -96,6 +96,7 @@
     "konva": "^10.0.0",
     "lucide-react": "^0.500.0",
     "mammoth": "^1.13.1",
+    "onnxruntime-web": "^1.31.1",
     "pptxgenjs": "^4.0.1",
     "react": "^18.3.1",
     "react-bootstrap": "^2.10.2",
